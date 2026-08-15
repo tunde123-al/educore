@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Subject - EduCore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Add New Subject</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Subject Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="code" class="form-label">Subject Code *</label>
+                            <input type="text" class="form-control" id="code" name="code" required>
+                            <small class="text-muted">e.g., MTH101, ENG101</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="class_level" class="form-label">Class Level *</label>
+                            <select class="form-control" id="class_level" name="class_level" required>
+                                <option value="">Select Level</option>
+                                <option value="Kindergarten">Kindergarten</option>
+                                <option value="Primary">Primary</option>
+                                <option value="JSS">JSS</option>
+                                <option value="SSS">SSS</option>
+                                <option value="All">All Levels</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="is_compulsory" name="is_compulsory" checked>
+                            <label class="form-check-label" for="is_compulsory">Compulsory Subject</label>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Subject
+                            </button>
+                            <a href="{% url 'academics:subject_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

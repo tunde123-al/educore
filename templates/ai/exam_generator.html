@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Exam Generator - EduCore{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h3 mb-4">
+        <i class="fas fa-robot text-primary"></i> AI Exam Generator
+    </h1>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Exam Details</h5>
+                </div>
+                <div class="card-body">
+                    <form id="examForm">
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">Subject *</label>
+                            <input type="text" class="form-control" id="subject" name="subject" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="class_name" class="form-label">Class *</label>
+                            <select class="form-control" id="class_name" name="class_name" required>
+                                <option value="">Select Class</option>
+                                <option value="JSS1">JSS 1</option>
+                                <option value="JSS2">JSS 2</option>
+                                <option value="JSS3">JSS 3</option>
+                                <option value="SS1">SS 1</option>
+                                <option value="SS2">SS 2</option>
+                                <option value="SS3">SS 3</option>
+                            </select>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="term" class="form-label">Term *</label>
+                                    <select class="form-control" id="term" name="term" required>
+                                        <option value="1">First Term</option>
+                                        <option value="2">Second Term</option>
+                                        <option value="3">Third Term</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="duration" class="form-label">Duration (mins) *</label>
+                                    <input type="number" class="form-control" id="duration" name="duration" min="30" value="120" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="mcq_count" class="form-label">MCQ Questions</label>
+                                    <input type="number" class="form-control" id="mcq_count" name="mcq_count" min="0" max="100" value="20">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="theory_count" class="form-label">Theory Questions</label>
+                                    <input type="number" class="form-control" id="theory_count" name="theory_count" min="0" max="20" value="5">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="total_marks" class="form-label">Total Marks *</label>
+                            <input type="number" class="form-control" id="total_marks" name="total_marks" min="10" value="100" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="topics" class="form-label">Topics Covered *</label>
+                            <textarea class="form-control" id="topics" rows="2" placeholder="List topics separated by commas" required></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="custom_instructions" class="form-label">Custom Instructions (Optional)</label>
+                            <textarea class="form-control" id="custom_instructions" rows="2"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-magic"></i> Generate Exam
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Generated Exam</h5>
+                    <div>
+                        <button id="copyExamBtn" class="btn btn-light btn-sm" style="display:none;">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                        <button id="saveExamBtn" class="btn btn-light btn-sm" style="display:none;">
+                            <i class="fas fa-save"></i> Save
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="examOutput">
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-file-alt fa-3x"></i>
+                        <p class="mt-3">Fill in the exam details and click "Generate Exam"</p>
+                        <p class="small">AI will create a complete examination paper with answer key</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('examForm');
+    const output = document.getElementById('examOutput');
+    const copyBtn = document.getElementById('copyExamBtn');
+    const saveBtn = document.getElementById('saveExamBtn');
+    
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(form);
+        const topics = formData.get('topics').split(',').map(t => t.trim()).filter(t => t);
+        
+        const data = {
+            subject: formData.get('subject'),
+            class_name: formData.get('class_name'),
+            term: formData.get('term'),
+            duration: formData.get('duration'),
+            total_marks: formData.get('total_marks'),
+            topics: topics,
+            mcq_count: formData.get('mcq_count') || 0,
+            theory_count: formData.get('theory_count') || 0,
+            custom_instructions: formData.get('custom_instructions'),
+            academic_year: '2024/2025'
+        };
+        
+        // Validate
+        if (!data.subject || !data.class_name || !data.duration || !data.total_marks || topics.length === 0) {
+            alert('Please fill in all required fields.');
+            return;
+        }
+        
+        if (parseInt(data.mcq_count) === 0 && parseInt(data.theory_count) === 0) {
+            alert('Please specify at least some MCQ or Theory questions.');
+            return;
+        }
+        
+        // Show loading
+        output.innerHTML = `
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Generating...</span>
+                </div>
+                <p class="mt-3">Generating your examination paper...</p>
+            </div>
+        `;
+        
+        fetch('/api/ai/exam/generate/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                output.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle"></i> ${data.error}
+                    </div>
+                `;
+                return;
+            }
+            
+            if (data.success) {
+                displayExam(data.exam, data.raw_text);
+                copyBtn.style.display = 'inline-block';
+                saveBtn.style.display = 'inline-block';
+            }
+        })
+        .catch(error => {
+            output.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle"></i> Error: ${error.message}
+                </div>
+            `;
+        });
+    });
+    
+    function displayExam(exam, rawText) {
+        let html = '';
+        
+        // Show raw text if structured data not available
+        if (!exam || Object.keys(exam).length === 0) {
+            html = `
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> Showing raw exam output:
+                </div>
+                <pre style="white-space: pre-wrap; font-family: inherit;">${rawText}</pre>
+            `;
+            output.innerHTML = html;
+            return;
+        }
+        
+        // Display Section A - MCQ
+        if (exam.section_a && exam.section_a.length > 0) {
+            html += `<h6 class="mt-3">SECTION A: Multiple Choice Questions</h6>`;
+            html += `<div class="mb-3">`;
+            exam.section_a.forEach((q, i) => {
+                html += `<p class="mb-1"><strong>${i+1}.</strong> ${q}</p>`;
+            });
+            html += `</div>`;
+        }
+        
+        // Display Section B - Theory
+        if (exam.section_b && exam.section_b.length > 0) {
+            html += `<h6 class="mt-3">SECTION B: Theory Questions</h6>`;
+            html += `<div class="mb-3">`;
+            exam.section_b.forEach((q, i) => {
+                html += `<p class="mb-1"><strong>${i+1}.</strong> ${q}</p>`;
+            });
+            html += `</div>`;
+        }
+        
+        // Display Answer Key
+        if (exam.answer_key && Object.keys(exam.answer_key).length > 0) {
+            html += `<h6 class="mt-3">ANSWER KEY</h6>`;
+            html += `<div class="mb-3">`;
+            for (const [key, value] of Object.entries(exam.answer_key)) {
+                html += `<p class="mb-1">${key}</p>`;
+            }
+            html += `</div>`;
+        }
+        
+        // Display Marking Scheme
+        if (exam.marking_scheme && Object.keys(exam.marking_scheme).length > 0) {
+            html += `<h6 class="mt-3">MARKING SCHEME</h6>`;
+            html += `<div class="mb-3">`;
+            for (const [key, value] of Object.entries(exam.marking_scheme)) {
+                html += `<p class="mb-1">${key}</p>`;
+            }
+            html += `</div>`;
+        }
+        
+        // If no sections were displayed, show raw text
+        if (!html) {
+            html = `
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i> No structured exam data found.
+                </div>
+                <pre style="white-space: pre-wrap; font-family: inherit;">${rawText}</pre>
+            `;
+        }
+        
+        output.innerHTML = html;
+    }
+    
+    copyBtn.addEventListener('click', function() {
+        const text = output.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Exam copied to clipboard!');
+        }).catch(() => {
+            const range = document.createRange();
+            range.selectNode(output);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            document.execCommand('copy');
+            alert('Exam copied to clipboard!');
+        });
+    });
+    
+    saveBtn.addEventListener('click', function() {
+        // For now, just save as text file
+        const text = output.innerText;
+        const blob = new Blob([text], { type: 'text/plain' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `exam_${document.getElementById('subject').value}_term${document.getElementById('term').value}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    });
+});
+</script>
+{% endblock %}

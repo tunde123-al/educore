@@ -1,0 +1,209 @@
+{% extends 'base_sidebar.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="mb-0">{{ title|default:"Module Overview" }}</h4>
+                <div class="small">This module is now live with current school data.</div>
+            </div>
+            <a href="{% url 'students:dashboard' %}" class="btn btn-outline-light btn-sm">Return to Dashboard</a>
+        </div>
+        <div class="card-body">
+            {% if title == "Admissions" %}
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted small">Active students</div>
+                            <div class="h4 mb-0">{{ active_students }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted small">New enrollments</div>
+                            <div class="h4 mb-0">{{ new_students }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted small">Classes represented</div>
+                            <div class="h4 mb-0">{{ class_count }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted small">Latest admissions</div>
+                            <div class="h4 mb-0">{{ recent_enrollments|length }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <h5 class="mb-3">Recent enrollments</h5>
+                        {% if recent_enrollments %}
+                            <ul class="list-group">
+                                {% for student in recent_enrollments %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>{{ student.full_name }} <small class="text-muted">({{ student.admission_number }})</small></span>
+                                        <span class="badge bg-secondary">{{ student.enrollment_date }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted mb-0">No recent admissions yet.</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-lg-5">
+                        <h5 class="mb-3">Students by class</h5>
+                        {% if class_breakdown %}
+                            <ul class="list-group">
+                                {% for item in class_breakdown %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>{{ item.current_class__name|default:"Unassigned" }}</span>
+                                        <span class="badge bg-primary rounded-pill">{{ item.count }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted mb-0">No class data available yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% elif title == "Student Profiles" %}
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3"><div class="border rounded p-3 h-100"><div class="text-muted small">Total students</div><div class="h4 mb-0">{{ total_students }}</div></div></div>
+                    <div class="col-md-3"><div class="border rounded p-3 h-100"><div class="text-muted small">Active students</div><div class="h4 mb-0">{{ active_students }}</div></div></div>
+                    <div class="col-md-3"><div class="border rounded p-3 h-100"><div class="text-muted small">Classes</div><div class="h4 mb-0">{{ class_count }}</div></div></div>
+                    <div class="col-md-3"><div class="border rounded p-3 h-100"><div class="text-muted small">Guardians linked</div><div class="h4 mb-0">{{ guardians_count }}</div></div></div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <h5 class="mb-3">Recent student profiles</h5>
+                        {% if recent_students %}
+                            <ul class="list-group">
+                                {% for student in recent_students %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>{{ student.full_name }} <small class="text-muted">{{ student.admission_number }}</small></span>
+                                        <span class="badge bg-info text-dark">{{ student.current_class }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted mb-0">No student profiles registered yet.</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-lg-5">
+                        <h5 class="mb-3">Class snapshot</h5>
+                        {% if class_breakdown %}
+                            <ul class="list-group">
+                                {% for item in class_breakdown %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>{{ item.current_class__name|default:"Unassigned" }}</span>
+                                        <span class="badge bg-primary rounded-pill">{{ item.count }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted mb-0">No classes available.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% elif title == "Guardians & Parents" %}
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small">Guardians on record</div><div class="h4 mb-0">{{ guardians_count }}</div></div></div>
+                    <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small">Students with guardians</div><div class="h4 mb-0">{{ students_with_guardians }}</div></div></div>
+                    <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small">Recent contacts</div><div class="h4 mb-0">{{ recent_guardians|length }}</div></div></div>
+                </div>
+                {% if recent_guardians %}
+                    <ul class="list-group">
+                        {% for guardian in recent_guardians %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ guardian.full_name }} <small class="text-muted">{{ guardian.relationship }}</small></span>
+                                <span>{{ guardian.phone }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">No guardian records available yet.</p>
+                {% endif %}
+            {% elif title == "Student Insights" %}
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small">Attendance rate</div><div class="h4 mb-0">{{ attendance_rate }}%</div></div></div>
+                    <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small">Average score</div><div class="h4 mb-0">{{ average_score }}</div></div></div>
+                    <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small">Notable students</div><div class="h4 mb-0">{{ top_students|length }}</div></div></div>
+                </div>
+                {% if top_students %}
+                    <ul class="list-group">
+                        {% for student in top_students %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ student.full_name }}</span>
+                                <span class="badge bg-success">{{ student.admission_number }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">Student insight records will appear here as data is collected.</p>
+                {% endif %}
+            {% elif title == "Classes & Subjects" %}
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small">Classes</div><div class="h4 mb-0">{{ class_count }}</div></div></div>
+                    <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small">Subjects</div><div class="h4 mb-0">{{ subject_count }}</div></div></div>
+                    <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small">Active students</div><div class="h4 mb-0">{{ active_students }}</div></div></div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <h5 class="mb-3">Classes</h5>
+                        {% if classes %}
+                            <ul class="list-group">{% for class in classes %}<li class="list-group-item">{{ class }}</li>{% endfor %}</ul>
+                        {% else %}<p class="text-muted mb-0">No classes are registered yet.</p>{% endif %}
+                    </div>
+                    <div class="col-lg-6">
+                        <h5 class="mb-3">Subjects</h5>
+                        {% if subjects %}
+                            <ul class="list-group">{% for subject in subjects %}<li class="list-group-item">{{ subject.name }} <small class="text-muted">({{ subject.code }})</small></li>{% endfor %}</ul>
+                        {% else %}<p class="text-muted mb-0">No subjects are registered yet.</p>{% endif %}
+                    </div>
+                </div>
+            {% elif title == "Timetable" %}
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small">Classes available</div><div class="h4 mb-0">{{ class_count }}</div></div></div>
+                    <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small">Subjects available</div><div class="h4 mb-0">{{ subject_count }}</div></div></div>
+                    <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small">Academic year</div><div class="h4 mb-0">{{ academic_year|default:"Current" }}</div></div></div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <h5 class="mb-3">Current class list</h5>
+                        {% if classes %}<ul class="list-group">{% for class in classes %}<li class="list-group-item">{{ class }}</li>{% endfor %}</ul>{% else %}<p class="text-muted mb-0">No timetable entries yet.</p>{% endif %}
+                    </div>
+                    <div class="col-lg-6">
+                        <h5 class="mb-3">Subject focus</h5>
+                        {% if subjects %}<ul class="list-group">{% for subject in subjects %}<li class="list-group-item">{{ subject.name }}</li>{% endfor %}</ul>{% else %}<p class="text-muted mb-0">No subjects linked to the timetable yet.</p>{% endif %}
+                    </div>
+                </div>
+            {% elif title == "Daily Attendance" %}
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3"><div class="border rounded p-3 h-100"><div class="text-muted small">Today’s total</div><div class="h4 mb-0">{{ total_records }}</div></div></div>
+                    <div class="col-md-3"><div class="border rounded p-3 h-100"><div class="text-muted small">Present</div><div class="h4 mb-0">{{ present_count }}</div></div></div>
+                    <div class="col-md-3"><div class="border rounded p-3 h-100"><div class="text-muted small">Absent</div><div class="h4 mb-0">{{ absent_count }}</div></div></div>
+                    <div class="col-md-3"><div class="border rounded p-3 h-100"><div class="text-muted small">Attendance rate</div><div class="h4 mb-0">{{ attendance_rate }}%</div></div></div>
+                </div>
+                {% if attendance_records %}
+                    <ul class="list-group">{% for record in attendance_records %}<li class="list-group-item d-flex justify-content-between align-items-center"><span>{{ record.student.full_name }}</span><span class="badge bg-primary">{{ record.get_status_display }}</span></li>{% endfor %}</ul>
+                {% else %}<p class="text-muted mb-0">No attendance records have been captured today.</p>{% endif %}
+            {% elif title == "Attendance Records" %}
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small">Present</div><div class="h4 mb-0">{{ present_count }}</div></div></div>
+                    <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small">Absent</div><div class="h4 mb-0">{{ absent_count }}</div></div></div>
+                    <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="text-muted small">Late</div><div class="h4 mb-0">{{ late_count }}</div></div></div>
+                </div>
+                {% if attendance_records %}
+                    <ul class="list-group">{% for record in attendance_records %}<li class="list-group-item d-flex justify-content-between align-items-center"><span>{{ record.student.full_name }}</span><span class="badge bg-secondary">{{ record.date }}</span></li>{% endfor %}</ul>
+                {% else %}<p class="text-muted mb-0">Attendance history will show here once records are entered.</p>{% endif %}
+            {% else %}
+                <div class="alert alert-success mb-0">The requested feature is now available with live data.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

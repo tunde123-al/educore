@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Lesson Plan Generator - EduCore{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h3 mb-4">
+        <i class="fas fa-robot text-primary"></i> AI Lesson Plan Generator
+    </h1>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Lesson Details</h5>
+                </div>
+                <div class="card-body">
+                    <form id="lessonPlanForm">
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">Subject *</label>
+                            <input type="text" class="form-control" id="subject" name="subject" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="topic" class="form-label">Topic *</label>
+                            <input type="text" class="form-control" id="topic" name="topic" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="class_name" class="form-label">Class *</label>
+                            <select class="form-control" id="class_name" name="class_name" required>
+                                <option value="">Select Class</option>
+                                <option value="JSS1">JSS 1</option>
+                                <option value="JSS2">JSS 2</option>
+                                <option value="JSS3">JSS 3</option>
+                                <option value="SS1">SS 1</option>
+                                <option value="SS2">SS 2</option>
+                                <option value="SS3">SS 3</option>
+                            </select>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="week" class="form-label">Week *</label>
+                                    <input type="number" class="form-control" id="week" name="week" min="1" max="15" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="duration" class="form-label">Duration (mins) *</label>
+                                    <input type="number" class="form-control" id="duration" name="duration" min="30" max="120" value="45" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="learning_objectives" class="form-label">Learning Objectives (Optional)</label>
+                            <textarea class="form-control" id="learning_objectives" rows="2" placeholder="e.g., By the end of this lesson, students should be able to..."></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="prior_knowledge" class="form-label">Prior Knowledge (Optional)</label>
+                            <textarea class="form-control" id="prior_knowledge" rows="2" placeholder="What students should already know..."></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="custom_instructions" class="form-label">Custom Instructions (Optional)</label>
+                            <textarea class="form-control" id="custom_instructions" rows="2"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-magic"></i> Generate Lesson Plan
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Generated Lesson Plan</h5>
+                    <div>
+                        <button id="downloadPdfBtn" class="btn btn-light btn-sm" style="display:none;">
+                            <i class="fas fa-file-pdf"></i> Download PDF
+                        </button>
+                        <button id="copyBtn" class="btn btn-light btn-sm" style="display:none;">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="lessonPlanOutput">
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-book fa-3x"></i>
+                        <p class="mt-3">Fill in the lesson details and click "Generate Lesson Plan"</p>
+                        <p class="small">AI will create a comprehensive, ready-to-use lesson plan</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.lesson-plan-section {
+    margin-bottom: 1.5rem;
+}
+.lesson-plan-section h6 {
+    color: #4e73df;
+    border-bottom: 2px solid #4e73df;
+    padding-bottom: 0.5rem;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('lessonPlanForm');
+    const output = document.getElementById('lessonPlanOutput');
+    const downloadBtn = document.getElementById('downloadPdfBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    
+    let currentLessonPlan = null;
+    let currentMetadata = {};
+    
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(form);
+        const data = {
+            subject: formData.get('subject'),
+            topic: formData.get('topic'),
+            class_name: formData.get('class_name'),
+            week: formData.get('week'),
+            duration: formData.get('duration'),
+            learning_objectives: formData.get('learning_objectives'),
+            prior_knowledge: formData.get('prior_knowledge'),
+            custom_instructions: formData.get('custom_instructions'),
+            academic_year: '2024/2025',
+            term: 1
+        };
+        
+        // Validate required fields
+        if (!data.subject || !data.topic || !data.class_name || !data.week || !data.duration) {
+            alert('Please fill in all required fields.');
+            return;
+        }
+        
+        // Show loading
+        output.innerHTML = `
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Generating...</span>
+                </div>
+                <p class="mt-3">Generating your lesson plan...</p>
+            </div>
+        `;
+        
+        fetch('/api/ai/lesson-plan/generate/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                output.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle"></i> ${data.error}
+                    </div>
+                `;
+                return;
+            }
+            
+            if (data.success) {
+                currentLessonPlan = data.lesson_plan;
+                currentMetadata = {
+                    subject: formData.get('subject'),
+                    topic: formData.get('topic'),
+                    class_name: formData.get('class_name'),
+                    week: formData.get('week'),
+                    duration: formData.get('duration')
+                };
+                
+                displayLessonPlan(data.lesson_plan, data.raw_text);
+                downloadBtn.style.display = 'inline-block';
+                copyBtn.style.display = 'inline-block';
+            }
+        })
+        .catch(error => {
+            output.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle"></i> Error: ${error.message}
+                </div>
+            `;
+        });
+    });
+    
+    function displayLessonPlan(plan, rawText) {
+        let html = '';
+        
+        // Display raw text if parsed sections are not available
+        if (!plan || Object.keys(plan).length === 0) {
+            html = `
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No structured sections found. Showing raw output:
+                </div>
+                <pre style="white-space: pre-wrap;">${rawText}</pre>
+            `;
+            output.innerHTML = html;
+            return;
+        }
+        
+        // Display structured sections
+        const sectionTitles = {
+            'objectives': '📚 Learning Objectives',
+            'materials': '📦 Materials & Resources',
+            'introduction': '🎯 Introduction',
+            'main_activities': '📝 Main Activities',
+            'practice': '✍️ Practice & Application',
+            'conclusion': '🎓 Conclusion',
+            'teaching_methods': '👨‍🏫 Teaching Methods',
+            'assessment': '📊 Assessment',
+            'homework': '📖 Homework',
+            'teacher_notes': '📋 Teacher Notes'
+        };
+        
+        for (const [key, value] of Object.entries(plan)) {
+            if (value && (Array.isArray(value) ? value.length > 0 : value)) {
+                const title = sectionTitles[key] || key.charAt(0).toUpperCase() + key.slice(1);
+                html += `<div class="lesson-plan-section">`;
+                html += `<h6>${title}</h6>`;
+                
+                if (Array.isArray(value)) {
+                    html += `<ul class="mb-0">`;
+                    value.forEach(item => {
+                        html += `<li>${item}</li>`;
+                    });
+                    html += `</ul>`;
+                } else {
+                    html += `<p class="mb-0">${value}</p>`;
+                }
+                
+                html += `</div>`;
+            }
+        }
+        
+        output.innerHTML = html;
+    }
+    
+    downloadBtn.addEventListener('click', function() {
+        if (!currentLessonPlan) {
+            alert('Please generate a lesson plan first.');
+            return;
+        }
+        
+        const data = {
+            lesson_plan: currentLessonPlan,
+            metadata: currentMetadata
+        };
+        
+        fetch('/api/ai/lesson-plan/download/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.blob())
+        .then(blob => {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `lesson_plan_${currentMetadata.subject}_week${currentMetadata.week}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        })
+        .catch(error => {
+            alert('Error downloading PDF: ' + error.message);
+        });
+    });
+    
+    copyBtn.addEventListener('click', function() {
+        const text = output.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Lesson plan copied to clipboard!');
+        }).catch(() => {
+            // Fallback
+            const range = document.createRange();
+            range.selectNode(output);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            document.execCommand('copy');
+            alert('Lesson plan copied to clipboard!');
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between mb-3">
+        <h3>Manage Fees</h3>
+        <a href="{% url 'finance:assign_fees' %}" class="btn btn-success">Assign Fees</a>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Fee Name</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Academic Year</th>
+                        <th>Term</th>
+                        <th>Due Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fee in fees %}
+                    <tr>
+                        <td>{{ fee.name }}</td>
+                        <td>{{ fee.get_fee_type_display }}</td>
+                        <td>₦{{ fee.amount|floatformat:2 }}</td>
+                        <td>{{ fee.academic_year }}</td>
+                        <td>Term {{ fee.term }}</td>
+                        <td>{{ fee.due_date }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

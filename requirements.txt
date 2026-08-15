@@ -1,0 +1,37 @@
+Django==4.2.0
+psycopg2-binary==2.9.6
+python-decouple==3.8
+Pillow==10.0.0
+reportlab==4.0.4
+
+# AI Services
+openai==1.12.0
+anthropic==0.18.1
+google-generativeai==0.3.2
+ollama==0.1.6
+tiktoken==0.5.2
+
+# Vector Databases
+pinecone-client==3.0.0
+qdrant-client==1.7.0
+
+# Document Processing
+PyPDF2==3.0.1
+python-docx==1.1.0
+pandas==2.2.0
+openpyxl==3.1.2
+beautifulsoup4==4.12.2
+
+# Django Extensions
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+djangorestframework-simplejwt==5.3.0
+django-filter==23.5
+drf-yasg==1.21.7
+
+# Celery & Redis
+celery==5.3.4
+redis==5.0.1
+django-redis==5.4.0
+django-celery-results==2.5.1
+django-celery-beat==2.5.0

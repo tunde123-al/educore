@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+
+{% block title %}Automation Dashboard - EduCore{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">
+            <i class="fas fa-robot text-primary"></i> Automation Dashboard
+        </h1>
+        <div>
+            <button class="btn btn-success" onclick="runAutomation('all')">
+                <i class="fas fa-play"></i> Run All
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick Action Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6>Fee Reminders</h6>
+                    <button class="btn btn-light btn-sm" onclick="runAutomation('fee_reminders')">
+                        <i class="fas fa-paper-plane"></i> Send Now
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h6>Academic Warnings</h6>
+                    <button class="btn btn-light btn-sm" onclick="runAutomation('academic_warnings')">
+                        <i class="fas fa-exclamation-triangle"></i> Generate
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6>Weekly Report</h6>
+                    <button class="btn btn-light btn-sm" onclick="runAutomation('weekly_report')">
+                        <i class="fas fa-calendar-week"></i> Generate
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6>Monthly Report</h6>
+                    <button class="btn btn-light btn-sm" onclick="runAutomation('monthly_report')">
+                        <i class="fas fa-calendar-alt"></i> Generate
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                        Pending Messages
+                    </div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ pending_messages }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                        Total Messages
+                    </div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_messages }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                        Total Jobs
+                    </div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_jobs }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                        System Status
+                    </div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="systemStatus">
+                        <span class="badge bg-success">Running</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Jobs -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-clock"></i> Recent Jobs
+            </h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Job Type</th>
+                            <th>Status</th>
+                            <th>Started</th>
+                            <th>Completed</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="jobTable">
+                        {% for job in recent_jobs %}
+                        <tr>
+                            <td>{{ job.get_job_type_display }}</td>
+                            <td>
+                                <span class="badge bg-{% if job.status == 'COMPLETED' %}success{% elif job.status == 'FAILED' %}danger{% elif job.status == 'RUNNING' %}warning{% else %}secondary{% endif %}">
+                                    {{ job.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ job.started_at|default:"-"|date:"M d, Y H:i" }}</td>
+                            <td>{{ job.completed_at|default:"-"|date:"M d, Y H:i" }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-info" onclick="viewJob('{{ job.id }}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center">No jobs found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Job Detail Modal -->
+<div class="modal fade" id="jobModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Job Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="jobModalBody">
+                <div class="text-center py-3">
+                    <i class="fas fa-spinner fa-spin"></i> Loading...
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function runAutomation(task) {
+    if (confirm(`Run ${task} automation?`)) {
+        window.location.href = `/automation/run/${task}/`;
+    }
+}
+
+function viewJob(jobId) {
+    const modal = new bootstrap.Modal(document.getElementById('jobModal'));
+    const body = document.getElementById('jobModalBody');
+    
+    body.innerHTML = '<div class="text-center py-3"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+    modal.show();
+    
+    fetch(`/automation/job/${jobId}/`)
+        .then(response => response.json())
+        .then(data => {
+            body.innerHTML = `
+                <div class="mb-3">
+                    <strong>Job Type:</strong> ${data.job_type}
+                </div>
+                <div class="mb-3">
+                    <strong>Status:</strong> ${data.status}
+                </div>
+                <div class="mb-3">
+                    <strong>Started:</strong> ${data.started_at || 'N/A'}
+                </div>
+                <div class="mb-3">
+                    <strong>Completed:</strong> ${data.completed_at || 'N/A'}
+                </div>
+                ${data.error_message ? `
+                    <div class="alert alert-danger">
+                        <strong>Error:</strong> ${data.error_message}
+                    </div>
+                ` : ''}
+                ${data.results ? `
+                    <div class="mt-3">
+                        <strong>Results:</strong>
+                        <pre style="background: #f8f9fc; padding: 10px; border-radius: 5px;">${JSON.stringify(data.results, null, 2)}</pre>
+                    </div>
+                ` : ''}
+            `;
+        })
+        .catch(error => {
+            body.innerHTML = `
+                <div class="alert alert-danger">
+                    Error loading job details: ${error.message}
+                </div>
+            `;
+        });
+}
+
+// Refresh job list every 30 seconds
+setInterval(() => {
+    fetch('/automation/status/')
+        .then(response => response.json())
+        .then(data => {
+            // Update status badge
+            const statusBadge = document.querySelector('#systemStatus .badge');
+            if (data.pending > 0) {
+                statusBadge.className = 'badge bg-warning';
+                statusBadge.textContent = 'Processing';
+            } else {
+                statusBadge.className = 'badge bg-success';
+                statusBadge.textContent = 'Idle';
+            }
+        });
+}, 30000);
+</script>
+{% endblock %}

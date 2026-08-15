@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <h3>Outstanding Fees</h3>
+    
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5>Total Outstanding</h5>
+                    <h3>₦{{ total_outstanding|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h5>Students Owing</h5>
+                    <h3>{{ debtors_count }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% for data in students_data %}
+    <div class="card mb-3">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between">
+                <span>{{ data.student.full_name }} ({{ data.student.admission_number }})</span>
+                <span class="badge bg-danger">₦{{ data.total_owed|floatformat:2 }}</span>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Fee</th>
+                        <th>Amount</th>
+                        <th>Due Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fee in data.fees %}
+                    <tr>
+                        <td>{{ fee.fee.name }}</td>
+                        <td>₦{{ fee.amount_owed|floatformat:2 }}</td>
+                        <td>{{ fee.due_date }}</td>
+                        <td>
+                            <a href="{% url 'finance:mark_paid' fee.id %}" class="btn btn-sm btn-success">
+                                Mark Paid
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p><strong>Contact:</strong> {{ data.student.guardian.phone }} | {{ data.student.guardian.email }}</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

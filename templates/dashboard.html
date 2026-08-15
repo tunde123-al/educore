@@ -1,0 +1,260 @@
+{% extends 'base_sidebar.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid px-2 px-md-3 px-lg-4">
+
+    <!-- Welcome Banner -->
+    <div class="row mb-3 mb-md-4">
+        <div class="col-12">
+            <h2 class="fw-bold fs-2 fs-md-1">Dashboard</h2>
+            <p class="text-muted small">Welcome back, {{ user.get_full_name|default:user.username }}! Here’s what’s happening in your school.</p>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-2 g-md-3 mb-3 mb-md-4">
+        <div class="col-6 col-md-3">
+            <div class="kpi-card p-2 p-md-3">
+                <div class="kpi-label">Total Students</div>
+                <div class="kpi-value">{{ total_students }}</div>
+                <div class="kpi-trend up"><i class="bi bi-arrow-up-short"></i> {{ new_students }} this term</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="kpi-card p-2 p-md-3">
+                <div class="kpi-label">Total Teachers</div>
+                <div class="kpi-value">{{ total_teachers }}</div>
+                <div class="kpi-trend up"><i class="bi bi-arrow-up-short"></i> {{ new_teachers }} this term</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="kpi-card p-2 p-md-3">
+                <div class="kpi-label">Total Revenue</div>
+                <div class="kpi-value">{{ currency_symbol }}{{ total_revenue }}</div>
+                <div class="kpi-trend up"><i class="bi bi-arrow-up-short"></i> {{ revenue_growth }}% this term</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="kpi-card p-2 p-md-3">
+                <div class="kpi-label">Outstanding Fees</div>
+                <div class="kpi-value">{{ currency_symbol }}{{ outstanding_fees }}</div>
+                <div class="kpi-trend down"><i class="bi bi-arrow-down-short"></i> {{ outstanding_change }}% from last term</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Chart + Fee Status -->
+    <div class="row g-2 g-md-3 mb-3 mb-md-4">
+        <div class="col-12 col-lg-8">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-graph-up-arrow me-2"></i>Revenue Overview</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="position: relative; height: 250px;">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-pie-chart me-2"></i>Fee Collection Status</h6>
+                </div>
+                <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                    <div class="chart-container" style="position: relative; height: 180px; width: 100%; max-width: 220px;">
+                        <canvas id="feeDonutChart"></canvas>
+                    </div>
+                    <div class="row w-100 mt-3 text-center small">
+                        <div class="col-4"><span class="badge bg-primary">Collected</span><br><strong>{{ currency_symbol }}{{ collected_amount }}</strong></div>
+                        <div class="col-4"><span class="badge bg-warning">Outstanding</span><br><strong>{{ currency_symbol }}{{ outstanding_amount }}</strong></div>
+                        <div class="col-4"><span class="badge bg-secondary">Waived</span><br><strong>{{ currency_symbol }}{{ waived_amount }}</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance + Performance -->
+    <div class="row g-2 g-md-3 mb-3 mb-md-4">
+        <div class="col-12 col-md-4">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-calendar-check me-2"></i>Student Attendance</h6>
+                </div>
+                <div class="card-body d-flex flex-column align-items-center">
+                    <div class="display-4 fw-bold text-success">{{ attendance_percentage }}%</div>
+                    <span class="text-muted small">Today's Attendance</span>
+                    <div class="row w-100 mt-3 text-center small">
+                        <div class="col-4"><span class="badge bg-success">Present</span><br><strong>{{ present_count }}</strong></div>
+                        <div class="col-4"><span class="badge bg-danger">Absent</span><br><strong>{{ absent_count }}</strong></div>
+                        <div class="col-4"><span class="badge bg-warning">Late</span><br><strong>{{ late_count }}</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-8">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-bar-chart me-2"></i>Academic Performance</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="position: relative; height: 250px;">
+                        <canvas id="performanceBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'students:enrollment' %}" class="btn btn-primary mr-2">
+                        <i class="fas fa-user-plus"></i> New Enrollment
+                    </a>
+                    <a href="{% url 'academics:add_score' %}" class="btn btn-success mr-2">
+                        <i class="fas fa-plus-circle"></i> Add Scores
+                    </a>
+                    <a href="{% url 'finance:add_payment' %}" class="btn btn-info mr-2">
+                        <i class="fas fa-money-bill"></i> Record Payment
+                    </a>
+                    <a href="{% url 'finance:outstanding_fees' %}" class="btn btn-warning mr-2">
+                        <i class="fas fa-exclamation-circle"></i> Outstanding Fees
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Enrollments (REAL-TIME) -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Recent Enrollments</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Admission No.</th>
+                                    <th>Name</th>
+                                    <th>Class</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in recent_students %}
+                                <tr>
+                                    <td>{{ student.admission_number }}</td>
+                                    <td>{{ student.full_name }}</td>
+                                    <td>{{ student.current_class }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if student.status == 'ACTIVE' %}success{% else %}secondary{% endif %}">
+                                            {{ student.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'students:student_profile' student.id %}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center">No students enrolled yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Revenue Chart
+        const ctx1 = document.getElementById('revenueChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'line',
+            data: {
+                labels: {{ revenue_months|safe }},
+                datasets: [{
+                    label: 'Revenue (₦)',
+                    data: {{ revenue_data|safe }},
+                    borderColor: '#2563eb',
+                    tension: 0.3,
+                    fill: false,
+                    pointRadius: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { callback: v => '₦' + v + 'M' } }
+                }
+            }
+        });
+
+        // Fee Donut
+        const ctx2 = document.getElementById('feeDonutChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: ['Collected', 'Outstanding', 'Waived'],
+                datasets: [{
+                    data: [{{ collected_amount_value|default:0 }}, {{ outstanding_amount_value|default:0 }}, {{ waived_amount_value|default:0 }}],
+                    backgroundColor: ['#2563eb', '#f59e0b', '#94a3b8'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                cutout: '70%'
+            }
+        });
+
+        // Performance Bar
+        const ctx3 = document.getElementById('performanceBarChart').getContext('2d');
+        new Chart(ctx3, {
+            type: 'bar',
+            data: {
+                labels: {{ performance_labels|safe }},
+                datasets: [{
+                    label: 'Average Score (%)',
+                    data: {{ performance_data|safe }},
+                    backgroundColor: ['#3b82f6', '#60a5fa', '#93c5fd', '#2563eb', '#1d4ed8', '#1e40af'],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

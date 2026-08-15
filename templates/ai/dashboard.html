@@ -1,0 +1,768 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Insights Dashboard - EduCore{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">
+            <i class="fas fa-robot text-primary"></i> AI Insights Dashboard
+        </h1>
+        <div>
+            <button class="btn btn-outline-primary me-2" onclick="refreshData()">
+                <i class="fas fa-sync"></i> Refresh
+            </button>
+            <button class="btn btn-primary" onclick="exportReport()">
+                <i class="fas fa-file-pdf"></i> Export Report
+            </button>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row" id="summaryCards">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Overall Performance
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="overallAverage">--</div>
+                            <small class="text-muted" id="passRate">Pass Rate: --%</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Best Performing Class
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="bestClass">--</div>
+                            <small class="text-muted" id="bestClassAvg">Avg: --%</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-trophy fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                At Risk Students
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="atRiskCount">--</div>
+                            <small class="text-muted" id="atRiskPercent">% of total</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Fee Collection Rate
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="collectionRate">--</div>
+                            <small class="text-muted" id="outstandingFees">Outstanding: ₦--</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-money-bill-wave fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="row">
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Performance Trends</h6>
+                    <div class="dropdown no-arrow">
+                        <button class="btn btn-sm btn-outline-primary" onclick="togglePeriod()">
+                            <i class="fas fa-calendar"></i> Period
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Subject Performance</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-pie">
+                        <canvas id="subjectChart"></canvas>
+                    </div>
+                    <div class="mt-3 text-center small" id="subjectLegend">
+                        <!-- Dynamic legend -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="row">
+        <div class="col-xl-6 col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Revenue Forecast</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6 col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Class Performance Ranking</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-bar">
+                        <canvas id="classRankingChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendations Row -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-lightbulb text-warning"></i> AI Recommendations
+                    </h6>
+                </div>
+                <div class="card-body" id="recommendationsContainer">
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-spinner fa-spin fa-2x"></i>
+                        <p class="mt-3">Loading recommendations...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- At Risk Students Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-exclamation-circle text-danger"></i> Students At Risk
+                    </h6>
+                    <button class="btn btn-sm btn-outline-primary" onclick="exportAtRisk()">
+                        <i class="fas fa-file-export"></i> Export
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" id="atRiskTable">
+                        <div class="text-center text-muted py-3">Loading...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.border-left-primary {
+    border-left: 0.25rem solid #4e73df !important;
+}
+.border-left-success {
+    border-left: 0.25rem solid #1cc88a !important;
+}
+.border-left-warning {
+    border-left: 0.25rem solid #f6c23e !important;
+}
+.border-left-info {
+    border-left: 0.25rem solid #36b9cc !important;
+}
+.recommendation-card {
+    border-left: 4px solid #4e73df;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem;
+    background-color: #f8f9fc;
+}
+.recommendation-card.high-priority {
+    border-left-color: #e74a3b;
+}
+.recommendation-card.medium-priority {
+    border-left-color: #f6c23e;
+}
+.recommendation-card.low-priority {
+    border-left-color: #36b9cc;
+}
+</style>
+
+<script>
+// Store the base URL for student profiles
+const STUDENT_PROFILE_URL = "{% url 'students:student_profile' 0 %}".replace('0', '');
+
+let charts = {};
+let insightsData = {};
+
+// Initialize charts when DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+    loadInsights();
+});
+
+function loadInsights() {
+    // Show loading state
+    document.getElementById('overallAverage').textContent = 'Loading...';
+    document.getElementById('bestClass').textContent = 'Loading...';
+    document.getElementById('atRiskCount').textContent = 'Loading...';
+    document.getElementById('collectionRate').textContent = 'Loading...';
+    
+    fetch('/api/ai/insights/')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                insightsData = data;
+                updateDashboard(data);
+                createCharts(data);
+                updateRecommendations(data);
+                updateAtRiskTable(data);
+            } else {
+                showError(data.error || 'Failed to load insights');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showError('Network error. Please try again.');
+        });
+}
+
+function updateDashboard(data) {
+    // Update summary cards
+    const perf = data.performance.summary;
+    document.getElementById('overallAverage').textContent = perf.overall_average.toFixed(1) + '%';
+    document.getElementById('passRate').textContent = `Pass Rate: ${perf.pass_rate.toFixed(1)}%`;
+    
+    const bestClass = perf.best_class;
+    document.getElementById('bestClass').textContent = bestClass ? bestClass.class : 'N/A';
+    document.getElementById('bestClassAvg').textContent = bestClass ? `Avg: ${bestClass.average.toFixed(1)}%` : '';
+    
+    const atRisk = data.performance.at_risk_students;
+    document.getElementById('atRiskCount').textContent = atRisk.length;
+    document.getElementById('atRiskPercent').textContent = atRisk.length > 0 ? `${(atRisk.length / perf.total_students * 100).toFixed(1)}% of total` : '';
+    
+    const finance = data.finance.collection_prediction;
+    document.getElementById('collectionRate').textContent = finance.collection_rate.toFixed(1) + '%';
+    document.getElementById('outstandingFees').textContent = `Outstanding: ₦${finance.total_outstanding.toLocaleString()}`;
+}
+
+function createCharts(data) {
+    createPerformanceChart(data);
+    createSubjectChart(data);
+    createRevenueChart(data);
+    createClassRankingChart(data);
+}
+
+function createPerformanceChart(data) {
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    const trends = data.performance.trends.trends || [];
+    
+    if (charts.performance) {
+        charts.performance.destroy();
+    }
+    
+    charts.performance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: trends.map(t => t.period),
+            datasets: [{
+                label: 'Average Score (%)',
+                data: trends.map(t => t.average),
+                borderColor: '#4e73df',
+                backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                borderWidth: 3,
+                pointBackgroundColor: '#4e73df',
+                pointBorderColor: '#fff',
+                pointRadius: 4,
+                tension: 0.3,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Average: ' + context.parsed.y.toFixed(1) + '%';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    min: 0,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function createSubjectChart(data) {
+    const ctx = document.getElementById('subjectChart').getContext('2d');
+    const subjects = data.performance.summary.subject_analysis || [];
+    
+    if (charts.subject) {
+        charts.subject.destroy();
+    }
+    
+    const colors = ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b', '#858796', '#6f42c1'];
+    
+    charts.subject = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: subjects.map(s => s.subject),
+            datasets: [{
+                label: 'Average Score',
+                data: subjects.map(s => s.average),
+                backgroundColor: subjects.map((_, i) => colors[i % colors.length] + '80'),
+                borderColor: subjects.map((_, i) => colors[i % colors.length]),
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Average: ' + context.parsed.y.toFixed(1) + '%';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    min: 0,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function createRevenueChart(data) {
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    const forecast = data.finance.revenue_forecast;
+    const historical = forecast.historical_data || [];
+    const predicted = forecast.forecast || [];
+    
+    const labels = [...historical.map(h => h.month), ...predicted.map(p => p.month)];
+    const historicalData = historical.map(h => h.amount);
+    const predictedData = [...Array(historical.length).fill(null), ...predicted.map(p => p.predicted)];
+    const lowRange = [...Array(historical.length).fill(null), ...predicted.map(p => p.low_range)];
+    const highRange = [...Array(historical.length).fill(null), ...predicted.map(p => p.high_range)];
+    
+    if (charts.revenue) {
+        charts.revenue.destroy();
+    }
+    
+    charts.revenue = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Historical',
+                    data: historicalData,
+                    borderColor: '#4e73df',
+                    backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#4e73df',
+                    pointRadius: 4,
+                    tension: 0.3,
+                    fill: true
+                },
+                {
+                    label: 'Forecast',
+                    data: predictedData,
+                    borderColor: '#1cc88a',
+                    backgroundColor: 'rgba(28, 200, 138, 0.1)',
+                    borderWidth: 3,
+                    borderDash: [5, 5],
+                    pointBackgroundColor: '#1cc88a',
+                    pointRadius: 4,
+                    tension: 0.3,
+                    fill: true
+                },
+                {
+                    label: 'Confidence Range',
+                    data: highRange,
+                    borderColor: 'rgba(28, 200, 138, 0.2)',
+                    backgroundColor: 'rgba(28, 200, 138, 0.05)',
+                    borderWidth: 1,
+                    pointRadius: 0,
+                    fill: '+1',
+                    tension: 0.3
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            if (context.datasetIndex === 0 || context.datasetIndex === 1) {
+                                return '₦' + context.parsed.y.toLocaleString();
+                            }
+                            return null;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    ticks: {
+                        callback: function(value) {
+                            return '₦' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function createClassRankingChart(data) {
+    const ctx = document.getElementById('classRankingChart').getContext('2d');
+    const ranking = data.performance.summary.class_ranking || [];
+    
+    if (charts.classRanking) {
+        charts.classRanking.destroy();
+    }
+    
+    const colors = ranking.map((_, i) => i === 0 ? '#1cc88a' : i === ranking.length - 1 ? '#e74a3b' : '#4e73df');
+    
+    charts.classRanking = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ranking.map(r => r.class),
+            datasets: [{
+                label: 'Average Score',
+                data: ranking.map(r => r.average),
+                backgroundColor: colors.map(c => c + '80'),
+                borderColor: colors,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const r = ranking[context.dataIndex];
+                            return `Average: ${r.average.toFixed(1)}% (${r.student_count} students)`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    min: 0,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function updateRecommendations(data) {
+    const container = document.getElementById('recommendationsContainer');
+    const recommendations = [];
+    
+    // Collect all recommendations
+    const categories = ['academic', 'admissions', 'fee', 'attendance'];
+    const priorityColors = {
+        'high': 'high-priority',
+        'medium': 'medium-priority',
+        'low': 'low-priority'
+    };
+    
+    for (const category of categories) {
+        const recs = data.recommendations[category] || [];
+        if (Array.isArray(recs)) {
+            recs.forEach(rec => {
+                if (rec && rec.title) {
+                    recommendations.push(rec);
+                }
+            });
+        }
+    }
+    
+    if (recommendations.length === 0) {
+        container.innerHTML = `
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-check-circle fa-2x text-success"></i>
+                <p class="mt-3">All systems are running well. No recommendations at this time.</p>
+            </div>
+        `;
+        return;
+    }
+    
+    // Sort by priority
+    const priorityOrder = { 'high': 0, 'medium': 1, 'low': 2 };
+    recommendations.sort((a, b) => (priorityOrder[a.priority] || 3) - (priorityOrder[b.priority] || 3));
+    
+    let html = '';
+    recommendations.forEach(rec => {
+        const priorityClass = priorityColors[rec.priority] || '';
+        const iconMap = {
+            'academic': 'fa-book',
+            'admissions': 'fa-user-plus',
+            'finance': 'fa-money-bill',
+            'attendance': 'fa-calendar-check'
+        };
+        const icon = iconMap[rec.type] || 'fa-lightbulb';
+        
+        html += `
+            <div class="recommendation-card ${priorityClass}">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="badge bg-${rec.priority === 'high' ? 'danger' : rec.priority === 'medium' ? 'warning' : 'info'} me-2">
+                            ${rec.priority.toUpperCase()}
+                        </span>
+                        <i class="fas ${icon} me-2"></i>
+                        <strong>${rec.title}</strong>
+                    </div>
+                    <span class="text-muted small">${rec.type}</span>
+                </div>
+                <p class="mb-1 mt-2">${rec.description}</p>
+                <p class="mb-0 small text-muted">
+                    <i class="fas fa-arrow-right"></i> ${rec.action}
+                </p>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+function updateAtRiskTable(data) {
+    const container = document.getElementById('atRiskTable');
+    const students = data.performance.at_risk_students || [];
+    
+    if (students.length === 0) {
+        container.innerHTML = `
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-check-circle fa-2x text-success"></i>
+                <p class="mt-3">No students at risk identified.</p>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = `
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Class</th>
+                    <th>Average Score</th>
+                    <th>Risk Level</th>
+                    <th>Recommendation</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+    
+    students.forEach(student => {
+        const riskBadge = {
+            'High': 'danger',
+            'Medium': 'warning',
+            'Low': 'info'
+        };
+        
+        // Build the profile URL dynamically in JavaScript
+        const profileUrl = STUDENT_PROFILE_URL + student.student_id + '/';
+        
+        html += `
+            <tr>
+                <td>
+                    <a href="${profileUrl}">
+                        ${student.student_name}
+                    </a>
+                </td>
+                <td>${student.class}</td>
+                <td>${student.average_score.toFixed(1)}%</td>
+                <td>
+                    <span class="badge bg-${riskBadge[student.risk_level] || 'secondary'}">
+                        ${student.risk_level}
+                    </span>
+                </td>
+                <td class="small">${student.recommendation}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="contactParent(${student.student_id})">
+                        <i class="fas fa-phone"></i>
+                    </button>
+                    <a href="${profileUrl}" class="btn btn-sm btn-outline-info">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                </td>
+            </tr>
+        `;
+    });
+    
+    html += '</tbody></table>';
+    container.innerHTML = html;
+}
+
+function refreshData() {
+    loadInsights();
+}
+
+function exportReport() {
+    // In production, trigger PDF generation
+    alert('Exporting report... (This feature would generate a PDF)');
+}
+
+function exportAtRisk() {
+    const students = insightsData.performance?.at_risk_students || [];
+    if (students.length === 0) {
+        alert('No at-risk students to export.');
+        return;
+    }
+    
+    // Create CSV
+    let csv = 'Student,Class,Average Score,Risk Level\n';
+    students.forEach(s => {
+        csv += `${s.student_name},${s.class},${s.average_score.toFixed(1)},${s.risk_level}\n`;
+    });
+    
+    // Download
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'at_risk_students.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+
+function contactParent(studentId) {
+    // In production, open contact modal or redirect
+    alert(`Contact parent for student ID: ${studentId}`);
+}
+
+function togglePeriod() {
+    // In production, toggle between term/year views
+    alert('Toggle period view (This would change the time period)');
+}
+
+function showError(message) {
+    const container = document.getElementById('recommendationsContainer');
+    container.innerHTML = `
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-circle"></i> ${message}
+            <button class="btn btn-sm btn-outline-danger ms-3" onclick="loadInsights()">
+                Retry
+            </button>
+        </div>
+    `;
+}
+
+// Auto-refresh every 5 minutes
+setInterval(() => {
+    if (document.hidden) return;
+    loadInsights();
+}, 300000);
+
+// Handle window resize for charts
+let resizeTimeout;
+window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+        Object.values(charts).forEach(chart => {
+            if (chart && chart.resize) chart.resize();
+        });
+    }, 250);
+});
+</script>
+{% endblock %}

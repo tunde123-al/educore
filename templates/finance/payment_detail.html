@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Details - EduCore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Payment Receipt</h4>
+                </div>
+                <div class="card-body">
+                    <div class="receipt">
+                        <div class="receipt-header">
+                            <h2>{{ payment.fee.school.name }}</h2>
+                            <p>{{ payment.fee.school.address }}</p>
+                            <h4>OFFICIAL RECEIPT</h4>
+                        </div>
+                        
+                        <div class="receipt-details">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th>Receipt Number:</th>
+                                    <td>{{ payment.receipt_number }}</td>
+                                    <th>Date:</th>
+                                    <td>{{ payment.payment_date|date:"d M Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Student Name:</th>
+                                    <td>{{ payment.student.full_name }}</td>
+                                    <th>Admission No:</th>
+                                    <td>{{ payment.student.admission_number }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Class:</th>
+                                    <td>{{ payment.student.current_class }}</td>
+                                    <th>Payment Method:</th>
+                                    <td>{{ payment.get_payment_method_display }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <table class="table table-bordered">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                    <th>Reference</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{{ payment.fee.name }} ({{ payment.fee.academic_year.name }} Term {{ payment.fee.term.get_number_display }})</td>
+                                    <td>₦{{ payment.amount_paid|floatformat:2 }}</td>
+                                    <td>{{ payment.transaction_reference }}</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="2" class="text-right">Total Paid:</th>
+                                    <th>₦{{ payment.amount_paid|floatformat:2 }}</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        
+                        <div class="receipt-footer">
+                            <p>This is a computer-generated receipt. No signature required.</p>
+                            <p>Thank you for your payment!</p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <a href="{% url 'finance:download_receipt' payment.id %}" class="btn btn-success">
+                            <i class="fas fa-download"></i> Download PDF
+                        </a>
+                        <a href="{% url 'finance:payment_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Payments
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.receipt {
+    background: white;
+    padding: 30px;
+    border: 2px dashed #4e73df;
+    margin-bottom: 20px;
+}
+
+.receipt-header {
+    text-align: center;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #4e73df;
+    padding-bottom: 20px;
+}
+
+.receipt-header h2 {
+    color: #4e73df;
+    font-weight: bold;
+}
+
+.receipt-footer {
+    margin-top: 30px;
+    text-align: center;
+    font-size: 0.9em;
+    color: #666;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete User - EduCore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">Confirm Delete</h4>
+                </div>
+                <div class="card-body text-center">
+                    <i class="fas fa-exclamation-triangle text-danger fa-4x mb-3"></i>
+                    <h5 class="mb-3">Are you sure you want to delete this user?</h5>
+                    <p class="mb-4">
+                        <strong>Username:</strong> {{ user.username }}<br>
+                        <strong>Name:</strong> {{ user.get_full_name|default:'Not provided' }}<br>
+                        <strong>Email:</strong> {{ user.email }}<br>
+                        <strong>Joined:</strong> {{ user.date_joined|date:"d M Y" }}
+                    </p>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Yes, Delete User
+                        </button>
+                        <a href="{% url 'admin_panel:user_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

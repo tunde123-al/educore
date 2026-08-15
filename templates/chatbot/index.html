@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+
+{% block title %}AI School Assistant - EduCore{% endblock %}
+
+{% block content %}
+<style>
+    .edu-chat-wrap {
+        padding: 28px 0 40px;
+    }
+    .edu-chat-shell {
+        max-width: 860px;
+        margin: 0 auto;
+    }
+    .edu-chat-card {
+        background: #ffffff;
+        border: 1px solid #dfe7f3;
+        border-radius: 18px;
+        box-shadow: 0 4px 12px rgba(15, 47, 89, 0.06);
+        overflow: hidden;
+    }
+    .edu-chat-header {
+        background: #0d3f7a;
+        color: #fff;
+        padding: 18px 22px;
+    }
+    .edu-chat-header h4 {
+        margin: 0;
+        font-weight: 700;
+    }
+    .edu-chat-body {
+        background: #f7faff;
+        min-height: 420px;
+        padding: 18px;
+    }
+    #chatMessages {
+        max-height: 390px;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+    .chat-message {
+        max-width: 82%;
+        margin-bottom: 14px;
+    }
+    .chat-message.user { margin-left: auto; }
+    .chat-message.assistant { margin-right: auto; }
+    .message-bubble {
+        padding: 12px 14px;
+        border-radius: 12px;
+        line-height: 1.55;
+    }
+    .message-bubble.user {
+        background: #0d3f7a;
+        color: #fff;
+    }
+    .message-bubble.assistant {
+        background: #ffffff;
+        border: 1px solid #dfe7f3;
+        color: #1d3557;
+    }
+    .message-time {
+        font-size: 0.7rem;
+        opacity: 0.7;
+        margin-top: 6px;
+    }
+    .typing-indicator {
+        display: inline-block;
+        padding: 10px 14px;
+        background: #ffffff;
+        border: 1px solid #dfe7f3;
+        border-radius: 12px;
+    }
+    .typing-indicator span {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin: 0 2px;
+        background-color: #0d3f7a;
+        border-radius: 50%;
+        animation: typing 1.4s infinite both;
+    }
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing {
+        0%, 80%, 100% { transform: scale(0.8); opacity: 0.6; }
+        40% { transform: scale(1.2); opacity: 1; }
+    }
+    .chat-prompt-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 12px;
+    }
+    .quick-btn {
+        border: 1px solid #cfe0f9;
+        background: #ffffff;
+        color: #123f7d;
+        border-radius: 999px;
+        padding: 8px 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    .chat-form {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+    }
+    .chat-form .form-control {
+        border-radius: 12px;
+        border: 1px solid #dfe7f3;
+        height: 48px;
+    }
+    .chat-form .btn-primary {
+        border-radius: 12px;
+        min-width: 56px;
+    }
+</style>
+
+<div class="container edu-chat-wrap">
+    <div class="edu-chat-shell">
+        <div class="edu-chat-card">
+            <div class="edu-chat-header">
+                <h4>
+                    <i class="fas fa-robot"></i> EduCore AI Assistant
+                    <span class="badge bg-success ms-2">Active</span>
+                </h4>
+            </div>
+            <div class="edu-chat-body">
+                <div id="chatMessages">
+                    <div class="text-center text-muted py-4" id="emptyState">
+                        <i class="fas fa-comment-dots fa-3x mb-3"></i>
+                        <h5>Welcome to AI School Assistant</h5>
+                        <p class="small">Ask about school data, fees, attendance, or summaries.</p>
+                        <div class="chat-prompt-row mt-3">
+                            <button class="quick-btn" onclick="sendQuickQuestion('Show students owing fees')">💰 Outstanding fees</button>
+                            <button class="quick-btn" onclick="sendQuickQuestion('What is the attendance rate?')">📊 Attendance</button>
+                            <button class="quick-btn" onclick="sendQuickQuestion('Generate revenue report')">💳 Revenue</button>
+                            <button class="quick-btn" onclick="sendQuickQuestion('School summary')">📋 Summary</button>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="chatForm" class="chat-form">
+                    <input type="text" id="chatInput" class="form-control" placeholder="Ask me anything..." autocomplete="off">
+                    <button type="submit" class="btn btn-primary" id="sendButton">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let isProcessing = false;
+
+document.addEventListener('DOMContentLoaded', function() {
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+
+    chatForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const message = chatInput.value.trim();
+        if (message && !isProcessing) {
+            sendMessage(message);
+            chatInput.value = '';
+        }
+    });
+
+    chatInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            chatForm.dispatchEvent(new Event('submit'));
+        }
+    });
+});
+
+function sendMessage(message) {
+    isProcessing = true;
+    const sendButton = document.getElementById('sendButton');
+    sendButton.disabled = true;
+
+    document.getElementById('emptyState').style.display = 'none';
+    addMessage('user', message);
+    showTypingIndicator();
+
+    fetch('/chatbot/send/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCsrfToken()
+        },
+        body: JSON.stringify({ message: message })
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideTypingIndicator();
+        if (data.success) {
+            addMessage('assistant', data.response);
+        } else {
+            addMessage('assistant', '❌ Error: ' + (data.error || 'Something went wrong'));
+        }
+        isProcessing = false;
+        sendButton.disabled = false;
+    })
+    .catch(() => {
+        hideTypingIndicator();
+        addMessage('assistant', '❌ Network error. Please try again.');
+        isProcessing = false;
+        sendButton.disabled = false;
+    });
+}
+
+function addMessage(role, content) {
+    const container = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `chat-message ${role}`;
+
+    let avatar = role === 'user' ? '👤' : '🤖';
+    let bubbleClass = role === 'user' ? 'user' : 'assistant';
+    let formattedContent = content.replace(/\n/g, '<br>');
+
+    messageDiv.innerHTML = `
+        <div class="d-flex align-items-start gap-2 ${role === 'user' ? 'flex-row-reverse' : ''}">
+            <div><span style="font-size:1.2rem;">${avatar}</span></div>
+            <div class="message-bubble ${bubbleClass}">
+                ${formattedContent}
+                <div class="message-time">${new Date().toLocaleTimeString()}</div>
+            </div>
+        </div>
+    `;
+    container.appendChild(messageDiv);
+    container.scrollTop = container.scrollHeight;
+}
+
+function showTypingIndicator() {
+    const container = document.getElementById('chatMessages');
+    const indicator = document.createElement('div');
+    indicator.id = 'typingIndicator';
+    indicator.className = 'chat-message assistant';
+    indicator.innerHTML = `
+        <div class="d-flex align-items-start gap-2">
+            <div><span style="font-size:1.2rem;">🤖</span></div>
+            <div class="typing-indicator"><span></span><span></span><span></span></div>
+        </div>
+    `;
+    container.appendChild(indicator);
+    container.scrollTop = container.scrollHeight;
+}
+
+function hideTypingIndicator() {
+    const indicator = document.getElementById('typingIndicator');
+    if (indicator) indicator.remove();
+}
+
+function sendQuickQuestion(question) {
+    document.getElementById('chatInput').value = question;
+    document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+}
+
+function getCsrfToken() {
+    return document.querySelector('[name=csrfmiddlewaretoken]')?.value || document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '';
+}
+</script>
+{% endblock %}

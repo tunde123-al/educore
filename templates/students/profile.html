@@ -1,0 +1,120 @@
+{% extends 'base_sidebar.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5>Student Information</h5>
+                </div>
+                <div class="card-body text-center">
+                    {% if student.photo %}
+                        <img src="{{ student.photo.url }}" class="img-fluid rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 150px; height: 150px; font-size: 3rem;">
+                            {{ student.first_name|first }}{{ student.last_name|first }}
+                        </div>
+                    {% endif %}
+                    
+                    <h4>{{ student.full_name }}</h4>
+                    <p class="text-muted">{{ student.admission_number }}</p>
+                    
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Class:</th>
+                            <td>{{ student.current_class }}</td>
+                        </tr>
+                        <tr>
+                            <th>Gender:</th>
+                            <td>{{ student.get_gender_display }}</td>
+                        </tr>
+                        <tr>
+                            <th>DOB:</th>
+                            <td>{{ student.date_of_birth }}</td>
+                        </tr>
+                        <tr>
+                            <th>Status:</th>
+                            <td>
+                                <span class="badge bg-{% if student.status == 'ACTIVE' %}success{% else %}secondary{% endif %}">
+                                    {{ student.status }}
+                                </span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header bg-info text-white">
+                    <h5>Guardian Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>{{ student.guardian.full_name }}</strong></p>
+                    <p>Relationship: {{ student.guardian.get_relationship_display }}</p>
+                    <p>Phone: {{ student.guardian.phone }}</p>
+                    <p>Email: {{ student.guardian.email }}</p>
+                    <p>Address: {{ student.guardian.address }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5>Fee Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="alert alert-success">
+                                <strong>Paid:</strong> ₦{{ total_paid|floatformat:2 }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="alert alert-danger">
+                                <strong>Outstanding:</strong> ₦{{ total_outstanding|floatformat:2 }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Fee</th>
+                                <th>Amount</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fee in fees %}
+                            <tr>
+                                <td>{{ fee.fee.name }}</td>
+                                <td>₦{{ fee.amount_owed|floatformat:2 }}</td>
+                                <td>{{ fee.due_date|date:"d M Y" }}</td>
+                                <td>
+                                    {% if fee.is_paid %}
+                                        <span class="badge bg-success">Paid</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Outstanding</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if not fee.is_paid %}
+                                        <a href="{% url 'finance:mark_paid' fee.id %}" class="btn btn-sm btn-success">
+                                            Mark Paid
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

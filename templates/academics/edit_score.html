@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>Edit Score</h2>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <p><strong>Student:</strong> {{ score.student.full_name }}</p>
+                    <p><strong>Subject:</strong> {{ score.subject.name }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Term:</strong> Term {{ score.term }}</p>
+                    <p><strong>Academic Year:</strong> {{ score.academic_year }}</p>
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label for="ca_test1" class="form-label">CA Test 1 (Max 20)</label>
+                        <input type="number" class="form-control" id="ca_test1" name="ca_test1" 
+                               value="{{ score.ca_test1 }}" min="0" max="20" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="ca_test2" class="form-label">CA Test 2 (Max 15)</label>
+                        <input type="number" class="form-control" id="ca_test2" name="ca_test2" 
+                               value="{{ score.ca_test2 }}" min="0" max="15" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="assignment" class="form-label">Assignment (Max 5)</label>
+                        <input type="number" class="form-control" id="assignment" name="assignment" 
+                               value="{{ score.assignment }}" min="0" max="5" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">CA Total</label>
+                        <div class="alert alert-info">{{ score.ca_total }} / 40</div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label for="exam" class="form-label">Exam Score (Max 60)</label>
+                        <input type="number" class="form-control" id="exam" name="exam" 
+                               value="{{ score.exam }}" min="0" max="60" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Total Score</label>
+                        <div class="alert alert-success">{{ score.total }} / 100</div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Grade</label>
+                        <div class="alert alert-warning">{{ score.grade }}</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <a href="{% url 'academics:score_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

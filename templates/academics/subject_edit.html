@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Subject - EduCore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h4 class="mb-0">Edit Subject: {{ subject.name }}</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Subject Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ subject.name }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="code" class="form-label">Subject Code *</label>
+                            <input type="text" class="form-control" id="code" name="code" value="{{ subject.code }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="class_level" class="form-label">Class Level *</label>
+                            <select class="form-control" id="class_level" name="class_level" required>
+                                <option value="">Select Level</option>
+                                <option value="Kindergarten" {% if subject.class_level == 'Kindergarten' %}selected{% endif %}>Kindergarten</option>
+                                <option value="Primary" {% if subject.class_level == 'Primary' %}selected{% endif %}>Primary</option>
+                                <option value="JSS" {% if subject.class_level == 'JSS' %}selected{% endif %}>JSS</option>
+                                <option value="SSS" {% if subject.class_level == 'SSS' %}selected{% endif %}>SSS</option>
+                                <option value="All" {% if subject.class_level == 'All' %}selected{% endif %}>All Levels</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="3">{{ subject.description }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="is_compulsory" name="is_compulsory" {% if subject.is_compulsory %}checked{% endif %}>
+                            <label class="form-check-label" for="is_compulsory">Compulsory Subject</label>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save"></i> Update Subject
+                            </button>
+                            <a href="{% url 'academics:subject_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

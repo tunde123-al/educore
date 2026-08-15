@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Score - EduCore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h4 class="mb-0">Edit Score</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <strong>Student:</strong> {{ score.student.full_name }}<br>
+                        <strong>Subject:</strong> {{ score.subject.name }}<br>
+                        <strong>Term:</strong> {{ score.term.academic_year.name }} - {{ score.term.get_number_display }}
+                    </div>
+                    
+                    <form method="post" id="scoreForm">
+                        {% csrf_token %}
+                        
+                        <h5 class="border-bottom pb-2">Scores</h5>
+                        <p class="text-muted"><small>CA Maximum: 40 | Exam Maximum: 60</small></p>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-3">
+                                <label for="ca_test1" class="form-label">CA Test 1 (0-20)</label>
+                                <input type="number" class="form-control" id="ca_test1" name="ca_test1" 
+                                       min="0" max="20" value="{{ score.ca_test1 }}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="ca_test2" class="form-label">CA Test 2 (0-20)</label>
+                                <input type="number" class="form-control" id="ca_test2" name="ca_test2" 
+                                       min="0" max="20" value="{{ score.ca_test2 }}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="assignment" class="form-label">Assignment (0-10)</label>
+                                <input type="number" class="form-control" id="assignment" name="assignment" 
+                                       min="0" max="10" value="{{ score.assignment }}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="exam" class="form-label">Exam (0-60)</label>
+                                <input type="number" class="form-control" id="exam" name="exam" 
+                                       min="0" max="60" value="{{ score.exam }}" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Live Calculation Display -->
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <div class="alert alert-info">
+                                    <strong>CA Total:</strong> <span id="ca_total">{{ score.ca_total }}</span>/40
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="alert alert-info">
+                                    <strong>Exam:</strong> <span id="exam_display">{{ score.exam }}</span>/60
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="alert alert-success">
+                                    <strong>Grand Total:</strong> <span id="grand_total">{{ score.total }}</span>/100
+                                    <br>
+                                    <strong>Grade:</strong> <span id="grade">{{ score.grade }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save"></i> Update Scores
+                            </button>
+                            <a href="{% url 'academics:score_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const caTest1 = document.getElementById('ca_test1');
+    const caTest2 = document.getElementById('ca_test2');
+    const assignment = document.getElementById('assignment');
+    const exam = document.getElementById('exam');
+    
+    function calculateTotals() {
+        let ca1 = parseInt(caTest1.value) || 0;
+        let ca2 = parseInt(caTest2.value) || 0;
+        let assign = parseInt(assignment.value) || 0;
+        let examVal = parseInt(exam.value) || 0;
+        
+        let caTotal = ca1 + ca2 + assign;
+        let grandTotal = caTotal + examVal;
+        
+        // Calculate grade
+        let grade = '';
+        if (grandTotal >= 70) grade = 'A';
+        else if (grandTotal >= 60) grade = 'B';
+        else if (grandTotal >= 50) grade = 'C';
+        else if (grandTotal >= 45) grade = 'D';
+        else if (grandTotal >= 40) grade = 'E';
+        else grade = 'F';
+        
+        document.getElementById('ca_total').textContent = caTotal;
+        document.getElementById('exam_display').textContent = examVal;
+        document.getElementById('grand_total').textContent = grandTotal;
+        document.getElementById('grade').textContent = grade;
+        
+        // Validate CA total
+        if (caTotal > 40) {
+            document.getElementById('ca_total').className = 'text-danger';
+        } else {
+            document.getElementById('ca_total').className = '';
+        }
+        
+        // Validate exam
+        if (examVal > 60) {
+            document.getElementById('exam_display').className = 'text-danger';
+        } else {
+            document.getElementById('exam_display').className = '';
+        }
+    }
+    
+    caTest1.addEventListener('input', calculateTotals);
+    caTest2.addEventListener('input', calculateTotals);
+    assignment.addEventListener('input', calculateTotals);
+    exam.addEventListener('input', calculateTotals);
+    
+    // Form validation before submit
+    document.getElementById('scoreForm').addEventListener('submit', function(e) {
+        let ca1 = parseInt(caTest1.value) || 0;
+        let ca2 = parseInt(caTest2.value) || 0;
+        let assign = parseInt(assignment.value) || 0;
+        let examVal = parseInt(exam.value) || 0;
+        
+        let caTotal = ca1 + ca2 + assign;
+        
+        if (caTotal > 40) {
+            e.preventDefault();
+            alert('CA Total cannot exceed 40! Current total: ' + caTotal);
+            return false;
+        }
+        
+        if (examVal > 60) {
+            e.preventDefault();
+            alert('Exam score cannot exceed 60! Current: ' + examVal);
+            return false;
+        }
+    });
+});
+</script>
+{% endblock %}

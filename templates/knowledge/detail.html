@@ -1,0 +1,361 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ knowledge_base.name }} - Knowledge Base{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3">
+                <i class="fas fa-folder-open text-primary"></i> {{ knowledge_base.name }}
+                <span class="badge bg-info">{{ knowledge_base.get_category_display }}</span>
+            </h1>
+            <p class="text-muted">{{ knowledge_base.description }}</p>
+        </div>
+        <div>
+            <a href="{% url 'knowledge_dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <!-- Upload and Chat Tabs -->
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="documents-tab" data-bs-toggle="tab" 
+                    data-bs-target="#documents" type="button" role="tab">
+                <i class="fas fa-file-alt"></i> Documents
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="chat-tab" data-bs-toggle="tab" 
+                    data-bs-target="#chat" type="button" role="tab">
+                <i class="fas fa-comment"></i> Ask AI
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- Documents Tab -->
+        <div class="tab-pane fade show active" id="documents" role="tabpanel">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Documents</h5>
+                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                        <i class="fas fa-upload"></i> Upload Document
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Type</th>
+                                    <th>Size</th>
+                                    <th>Chunks</th>
+                                    <th>Status</th>
+                                    <th>Uploaded</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for doc in documents %}
+                                <tr>
+                                    <td>{{ doc.title }}</td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ doc.file_type|upper }}</span>
+                                    </td>
+                                    <td>{{ doc.file_size|filesizeformat }}</td>
+                                    <td>{{ doc.chunks.count }}</td>
+                                    <td>
+                                        {% if doc.status == 'INDEXED' %}
+                                            <span class="badge bg-success">Indexed</span>
+                                        {% elif doc.status == 'PENDING' %}
+                                            <span class="badge bg-warning">Pending</span>
+                                        {% elif doc.status == 'PROCESSING' %}
+                                            <span class="badge bg-info">Processing</span>
+                                        {% elif doc.status == 'FAILED' %}
+                                            <span class="badge bg-danger">Failed</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ doc.uploaded_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <form method="post" action="{% url 'delete_document' doc.id %}" 
+                                              style="display: inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-danger" 
+                                                    onclick="return confirm('Delete this document?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center">No documents uploaded yet</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Tab -->
+        <div class="tab-pane fade" id="chat" role="tabpanel">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-robot text-primary"></i> Ask Your Knowledge Base
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="chatMessages" style="height: 400px; overflow-y: auto; padding: 15px;">
+                        <div class="text-center text-muted py-5" id="emptyState">
+                            <i class="fas fa-comment-dots fa-3x mb-3"></i>
+                            <h5>Ask a Question</h5>
+                            <p class="small">Get answers from your school documents and policies</p>
+                            <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+                                <button class="btn btn-sm btn-outline-primary" onclick="sendQuickQuestion('What is our school fee policy?')">
+                                    💰 Fee Policy
+                                </button>
+                                <button class="btn btn-sm btn-outline-success" onclick="sendQuickQuestion('What is the student admission process?')">
+                                    📝 Admission
+                                </button>
+                                <button class="btn btn-sm btn-outline-info" onclick="sendQuickQuestion('What is the teaching curriculum?')">
+                                    📚 Curriculum
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <form id="chatForm" class="d-flex gap-2">
+                            <input type="text" id="chatInput" class="form-control" 
+                                   placeholder="Ask about policies, procedures, curriculum..." 
+                                   autocomplete="off">
+                            <button type="submit" class="btn btn-primary" id="sendButton">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal fade" id="uploadModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-upload"></i> Upload Document</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" enctype="multipart/form-data" action="{% url 'upload_document' knowledge_base.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Document Title</label>
+                        <input type="text" class="form-control" id="title" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="file" class="form-label">Select File</label>
+                        <input type="file" class="form-control" id="file" name="file" 
+                               accept=".pdf,.docx,.txt,.md,.csv" required>
+                        <small class="text-muted">Supported: PDF, DOCX, TXT, MD, CSV</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.chat-message {
+    max-width: 85%;
+}
+.chat-message.user {
+    margin-left: auto;
+}
+.chat-message.assistant {
+    margin-right: auto;
+}
+.message-bubble {
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+}
+.message-bubble.user {
+    background-color: #4e73df;
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+.message-bubble.assistant {
+    background-color: #f8f9fc;
+    border: 1px solid #e3e6f0;
+    border-bottom-left-radius: 4px;
+}
+.message-source {
+    font-size: 0.7rem;
+    color: #6c757d;
+    margin-top: 4px;
+}
+</style>
+
+<script>
+let isProcessing = false;
+let knowledgeBaseId = {{ knowledge_base.id }};
+
+document.addEventListener('DOMContentLoaded', function() {
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    
+    chatForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const message = chatInput.value.trim();
+        if (message && !isProcessing) {
+            sendMessage(message);
+            chatInput.value = '';
+        }
+    });
+});
+
+function sendMessage(message) {
+    isProcessing = true;
+    const sendButton = document.getElementById('sendButton');
+    sendButton.disabled = true;
+    
+    document.getElementById('emptyState').style.display = 'none';
+    addMessage('user', message);
+    showTypingIndicator();
+    
+    fetch('/knowledge/ask/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCsrfToken()
+        },
+        body: JSON.stringify({
+            question: message,
+            knowledge_base_id: knowledgeBaseId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideTypingIndicator();
+        
+        if (data.success) {
+            let responseText = data.answer;
+            
+            // Add sources if available
+            if (data.sources && data.sources.length > 0) {
+                responseText += '\n\n📚 Sources:';
+                data.sources.forEach((source, index) => {
+                    responseText += `\n${index + 1}. ${source.document} (${(source.score * 100).toFixed(1)}% relevance)`;
+                });
+            }
+            
+            addMessage('assistant', responseText, data.sources);
+        } else {
+            addMessage('assistant', 'Error: ' + (data.error || 'Something went wrong'));
+        }
+        
+        isProcessing = false;
+        sendButton.disabled = false;
+    })
+    .catch(error => {
+        hideTypingIndicator();
+        addMessage('assistant', 'Network error. Please try again.');
+        isProcessing = false;
+        sendButton.disabled = false;
+    });
+}
+
+function addMessage(role, content, sources) {
+    const container = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `chat-message ${role} mb-3`;
+    
+    let avatar = role === 'user' ? '👤' : '🤖';
+    let bubbleClass = role === 'user' ? 'user' : 'assistant';
+    
+    // Format content (simple markdown)
+    let formattedContent = content.replace(/\n/g, '<br>');
+    // Bold text
+    formattedContent = formattedContent.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    // Lists
+    formattedContent = formattedContent.replace(/^• (.*)$/gm, '<li>$1</li>');
+    formattedContent = formattedContent.replace(/<li>.*<\/li>/g, (match) => `<ul>${match}</ul>`);
+    
+    messageDiv.innerHTML = `
+        <div class="d-flex align-items-start gap-2 ${role === 'user' ? 'flex-row-reverse' : ''}">
+            <div class="flex-shrink-0">
+                <span style="font-size: 1.5rem;">${avatar}</span>
+            </div>
+            <div class="message-bubble ${bubbleClass}">
+                ${formattedContent}
+                ${sources && sources.length > 0 ? `
+                    <div class="message-source mt-2">
+                        <i class="fas fa-file-alt"></i> Sources: ${sources.map(s => s.document).join(', ')}
+                    </div>
+                ` : ''}
+                <div class="message-time mt-1 text-muted" style="font-size: 0.7rem;">
+                    ${new Date().toLocaleTimeString()}
+                </div>
+            </div>
+        </div>
+    `;
+    
+    container.appendChild(messageDiv);
+    container.scrollTop = container.scrollHeight;
+}
+
+function showTypingIndicator() {
+    const container = document.getElementById('chatMessages');
+    const indicator = document.createElement('div');
+    indicator.id = 'typingIndicator';
+    indicator.className = 'chat-message assistant mb-3';
+    indicator.innerHTML = `
+        <div class="d-flex align-items-start gap-2">
+            <div class="flex-shrink-0">
+                <span style="font-size: 1.5rem;">🤖</span>
+            </div>
+            <div class="typing-indicator" style="padding: 8px 16px; background: #f8f9fc; border-radius: 12px;">
+                <span style="display: inline-block; width: 8px; height: 8px; margin: 0 2px; background: #4e73df; border-radius: 50%; animation: typing 1.4s infinite both;"></span>
+                <span style="display: inline-block; width: 8px; height: 8px; margin: 0 2px; background: #4e73df; border-radius: 50%; animation: typing 1.4s infinite both; animation-delay: 0.2s;"></span>
+                <span style="display: inline-block; width: 8px; height: 8px; margin: 0 2px; background: #4e73df; border-radius: 50%; animation: typing 1.4s infinite both; animation-delay: 0.4s;"></span>
+            </div>
+        </div>
+    `;
+    container.appendChild(indicator);
+    container.scrollTop = container.scrollHeight;
+}
+
+function hideTypingIndicator() {
+    const indicator = document.getElementById('typingIndicator');
+    if (indicator) indicator.remove();
+}
+
+function sendQuickQuestion(question) {
+    document.getElementById('chatInput').value = question;
+    document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+}
+
+function getCsrfToken() {
+    return document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+           document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '';
+}
+</script>
+{% endblock %}

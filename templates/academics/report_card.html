@@ -1,0 +1,164 @@
+{% extends 'base_sidebar.html' %}
+
+{% block title %}Report Card - {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="report-card">
+        <div class="report-card-header">
+            <h1>{{ student.school.name }}</h1>
+            <h3>{{ student.school.address }}</h3>
+            <h4>STUDENT REPORT CARD</h4>
+            <p>Academic Year: {{ academic_year }} | Term: {{ term }}</p>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tr>
+                        <th>Student Name:</th>
+                        <td>{{ student.full_name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Admission No:</th>
+                        <td>{{ student.admission_number }}</td>
+                    </tr>
+                    <tr>
+                        <th>Class:</th>
+                        <td>{{ student.current_class.name }}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tr>
+                        <th>Date of Birth:</th>
+                        <td>{{ student.date_of_birth|date:"d M Y" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Gender:</th>
+                        <td>{{ student.get_gender_display }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <h4 class="bg-primary text-white p-2">ACADEMIC PERFORMANCE</h4>
+        
+        <table class="table table-bordered table-score">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>CA Test 1 (20)</th>
+                    <th>CA Test 2 (20)</th>
+                    <th>Assignment (10)</th>
+                    <th>CA Total (50)</th>
+                    <th>Exam (50)</th>
+                    <th>Total (100)</th>
+                    <th>Grade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for subject in subjects_data %}
+                <tr>
+                    <td>{{ subject.subject.name }}</td>
+                    <td>{{ subject.ca_test1 }}</td>
+                    <td>{{ subject.ca_test2 }}</td>
+                    <td>{{ subject.assignment }}</td>
+                    <td>{{ subject.ca_total }}</td>
+                    <td>{{ subject.exam }}</td>
+                    <td><strong>{{ subject.total }}</strong></td>
+                    <td><strong>{{ subject.grade }}</strong></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">No scores available</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="6" class="text-right">Total Score:</th>
+                    <th>{{ total_score }}</th>
+                    <th></th>
+                </tr>
+                <tr>
+                    <th colspan="6" class="text-right">Class Position:</th>
+                    <th colspan="2">{{ position }} out of {{ total_students }}</th>
+                </tr>
+            </tfoot>
+        </table>
+        
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <p><strong>Class Teacher's Comment:</strong></p>
+                <p>__________________________________</p>
+                <p>__________________________________</p>
+            </div>
+            <div class="col-md-4">
+                <p><strong>Principal's Comment:</strong></p>
+                <p>__________________________________</p>
+                <p>__________________________________</p>
+            </div>
+            <div class="col-md-4 text-right">
+                <p><strong>Signature:</strong> ________________</p>
+                <p><strong>Date:</strong> ________________</p>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="fas fa-print"></i> Print Report Card
+            </button>
+            <a href="{% url 'students:student_profile' student.id %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Student Details
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.report-card {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    margin: 20px 0;
+}
+
+.report-card-header {
+    text-align: center;
+    border-bottom: 2px solid #4e73df;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+}
+
+.report-card-header h1 {
+    color: #4e73df;
+    font-weight: bold;
+}
+
+.table-score th {
+    background-color: #4e73df;
+    color: white;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.table-score td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+@media print {
+    .btn, .navbar, .footer {
+        display: none !important;
+    }
+    
+    .report-card {
+        box-shadow: none;
+        padding: 0;
+    }
+}
+</style>
+{% endblock %}

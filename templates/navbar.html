@@ -1,0 +1,147 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'students:dashboard' %}">
+            <i class="fas fa-graduation-cap"></i> EduCore
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <!-- Dashboard -->
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'students:dashboard' %}">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                </li>
+                
+                <!-- Enrollment -->
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'students:enrollment' %}">
+                        <i class="fas fa-user-plus"></i> Enroll Student
+                    </a>
+                </li>
+                
+                <!-- Students Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="fas fa-users"></i> Students
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'students:enrollment' %}">Enroll New</a></li>
+                        <li><a class="dropdown-item" href="/admin/students/student/">Manage Students</a></li>
+                    </ul>
+                </li>
+
+                <!-- Academics Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="fas fa-book"></i> Academics
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/admin/academics/score/">Enter Scores</a></li>
+                        <li><a class="dropdown-item" href="/academics/class/1/results/1/2024/2025/">Class Results</a></li>
+                    </ul>
+                </li>
+
+                <!-- Finance Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="fas fa-money-bill"></i> Finance
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'finance:fee_list' %}">Manage Fees</a></li>
+                        <li><a class="dropdown-item" href="{% url 'finance:assign_fees' %}">Assign Fees</a></li>
+                        <li><a class="dropdown-item" href="{% url 'finance:outstanding_fees' %}">Outstanding Fees</a></li>
+                    </ul>
+                </li>
+
+                <!-- AI Tools Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="fas fa-robot"></i> AI Tools
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'ai_dashboard' %}">
+                            <i class="fas fa-chart-line"></i> AI Dashboard
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'lesson_plan_generator' %}">
+                            <i class="fas fa-book"></i> Lesson Plan Generator
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'exam_generator' %}">
+                            <i class="fas fa-file-alt"></i> Exam Generator
+                        </a></li>
+                    </ul>
+                </li>
+
+                <!-- Knowledge Base Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="fas fa-database"></i> Knowledge Base
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'knowledge:knowledge_dashboard' %}">
+                            <i class="fas fa-folder-open"></i> Dashboard
+                        </a></li>
+                        <li><a class="dropdown-item" href="#">
+                            <i class="fas fa-plus"></i> Create Knowledge Base
+                        </a></li>
+                    </ul>
+                </li>
+
+                <!-- Automation Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="fas fa-robot"></i> Automation
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'automation:automation_dashboard' %}">
+                            <i class="fas fa-chart-line"></i> Dashboard
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'automation:message_log' %}">
+                            <i class="fas fa-envelope"></i> Message Log
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'automation:automation_rules' %}">
+                            <i class="fas fa-cog"></i> Rules
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" onclick="runAllAutomation()">
+                            <i class="fas fa-play"></i> Run All Automations
+                        </a></li>
+                    </ul>
+                </li>
+
+                <!-- Chatbot Assistant -->
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'chatbot:chatbot' %}">
+                        <i class="fas fa-comment-dots"></i> AI Assistant
+                    </a>
+                </li>
+
+                <!-- Parent Assistant -->
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'chatbot:parent_assistant' %}">
+                        <i class="fas fa-user-friends"></i> Parent Assistant
+                    </a>
+                </li>
+            </ul>
+            
+            <!-- Right side -->
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="/admin/">
+                        <i class="fas fa-cog"></i> Admin
+                    </a>
+                </li>
+                {% if user.is_authenticated %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'admin:logout' %}">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

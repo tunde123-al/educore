@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}Outstanding Fees - EduCore{% endblock %}
+
+{% block content %}
+<style>
+    .edu-page { padding: 24px 0 40px; }
+    .edu-header {
+        background: #0d3f7a;
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 22px 24px;
+        margin-bottom: 20px;
+    }
+    .edu-header h1 { margin: 0; font-size: 2rem; font-weight: 700; }
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 18px;
+        margin-bottom: 20px;
+    }
+    .summary-card {
+        background: #ffffff;
+        border: 1px solid #dfe7f3;
+        border-radius: 14px;
+        box-shadow: 0 4px 12px rgba(15, 47, 89, 0.06);
+        padding: 20px;
+    }
+    .summary-card.primary { background: #0d3f7a; color: #fff; }
+    .summary-card.success { background: #eaf7ef; color: #163f2b; }
+    .summary-card.info { background: #edf5ff; color: #183f73; }
+    .summary-card h5 { margin: 0 0 12px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; }
+    .summary-card h2 { margin: 0; font-size: 2rem; font-weight: 700; }
+    .student-card {
+        background: #ffffff;
+        border: 1px solid #dfe7f3;
+        border-radius: 14px;
+        margin-bottom: 18px;
+        box-shadow: 0 4px 12px rgba(15, 47, 89, 0.06);
+        overflow: hidden;
+    }
+    .student-card .card-head {
+        background: #f5f9ff;
+        border-bottom: 1px solid #dfe7f3;
+        padding: 14px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+    .student-card .card-head h6 {
+        margin: 0;
+        color: #123f7d;
+        font-weight: 700;
+    }
+    .student-card .table thead th {
+        background: #123f7d;
+        color: #ffffff;
+        border: none;
+    }
+    .student-card .table td { vertical-align: middle; }
+    .badge-warning { background: #fdf1d4; color: #7d5200; }
+    .badge-danger { background: #fce5e5; color: #8f1d1d; }
+</style>
+
+<div class="container-fluid edu-page">
+    <div class="edu-header">
+        <h1>Outstanding Fees</h1>
+    </div>
+
+    <div class="summary-grid">
+        <div class="summary-card success">
+            <h5>Total Outstanding</h5>
+            <h2>₦{{ total_outstanding|floatformat:2 }}</h2>
+        </div>
+        <div class="summary-card info">
+            <h5>Students Owing</h5>
+            <h2>{{ students_data|length }}</h2>
+        </div>
+        <div class="summary-card primary">
+            <h5>Contact Parents</h5>
+            <button class="btn btn-light mt-2" onclick="window.print()">
+                <i class="fas fa-print"></i> Print List
+            </button>
+        </div>
+    </div>
+
+    {% for data in students_data %}
+    <div class="student-card">
+        <div class="card-head">
+            <h6>{{ data.student.full_name }} ({{ data.student.admission_number }}) - {{ data.student.current_class }}</h6>
+            <span class="badge badge-danger">Total Owed: ₦{{ data.total_owed|floatformat:2 }}</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0">
+                    <thead>
+                        <tr>
+                            <th>Fee Description</th>
+                            <th>Due Date</th>
+                            <th>Amount Owed</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fee in data.fees %}
+                        <tr>
+                            <td>{{ fee.fee.name }}</td>
+                            <td>{{ fee.due_date|date:"d M Y" }}</td>
+                            <td>₦{{ fee.amount_owed|floatformat:2 }}</td>
+                            <td><span class="badge badge-warning">Outstanding</span></td>
+                            <td>
+                                <a href="{% url 'finance:add_payment' %}?student={{ data.student.id }}" class="btn btn-sm btn-success">
+                                    <i class="fas fa-money-bill"></i> Record Payment
+                                </a>
+                                <a href="tel:{{ data.student.guardians.first.phone }}" class="btn btn-sm btn-info text-white">
+                                    <i class="fas fa-phone"></i> Contact
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-success">
+        <i class="fas fa-check-circle"></i> No outstanding fees! All students are paid up.
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

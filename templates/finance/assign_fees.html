@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4>Assign Fees to Students</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label>Select Fee</label>
+                            <select class="form-control" name="fee" required>
+                                <option value="">-- Select Fee --</option>
+                                {% for fee in fees %}
+                                <option value="{{ fee.id }}">
+                                    {{ fee.name }} - ₦{{ fee.amount }} ({{ fee.academic_year }} T{{ fee.term }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label>Assign To</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="assignment_type" id="all" value="ALL" checked>
+                                <label class="form-check-label" for="all">All Students</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="assignment_type" id="class" value="CLASS">
+                                <label class="form-check-label" for="class">Specific Class</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="assignment_type" id="level" value="LEVEL">
+                                <label class="form-check-label" for="level">Class Level (e.g., JSS1)</label>
+                            </div>
+                        </div>
+                        
+                        <div id="class_select" style="display: none;" class="mb-3">
+                            <label>Select Class</label>
+                            <select class="form-control" name="target_class">
+                                <option value="">-- Select Class --</option>
+                                {% for class in classes %}
+                                <option value="{{ class.id }}">{{ class }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div id="level_input" style="display: none;" class="mb-3">
+                            <label>Enter Class Level</label>
+                            <input type="text" class="form-control" name="target_level" placeholder="e.g., JSS1, SS2">
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success">Assign Fee</button>
+                        <a href="{% url 'finance:fee_list' %}" class="btn btn-secondary">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('input[name="assignment_type"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        document.getElementById('class_select').style.display = 'none';
+        document.getElementById('level_input').style.display = 'none';
+        
+        if (this.value === 'CLASS') {
+            document.getElementById('class_select').style.display = 'block';
+        } else if (this.value === 'LEVEL') {
+            document.getElementById('level_input').style.display = 'block';
+        }
+    });
+});
+</script>
+{% endblock %}

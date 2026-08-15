@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Record Payment - EduCore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">Record Fee Payment</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="paymentForm">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="student" class="form-label">Select Student *</label>
+                            <select class="form-control" id="student" name="student" required>
+                                <option value="">-- Select Student --</option>
+                                {% for student in students %}
+                                <option value="{{ student.id }}">{{ student.full_name }} ({{ student.admission_number }}) - {{ student.current_class }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="student_fee" class="form-label">Select Fee to Pay *</label>
+                            <select class="form-control" id="student_fee" name="student_fee" required>
+                                <option value="">-- First select a student --</option>
+                            </select>
+                            <small class="text-muted">Only outstanding fees are shown</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="amount_paid" class="form-label">Amount Paid (₦) *</label>
+                            <input type="number" step="0.01" class="form-control" id="amount_paid" name="amount_paid" required>
+                            <small class="text-muted">Maximum: <span id="max_amount">0.00</span></small>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="payment_method" class="form-label">Payment Method *</label>
+                                <select class="form-control" id="payment_method" name="payment_method" required>
+                                    <option value="">Select Method</option>
+                                    <option value="CASH">Cash</option>
+                                    <option value="TRANSFER">Bank Transfer</option>
+                                    <option value="POS">POS</option>
+                                    <option value="CHEQUE">Cheque</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="transaction_reference" class="form-label">Transaction Reference *</label>
+                                <input type="text" class="form-control" id="transaction_reference" name="transaction_reference" required>
+                                <small class="text-muted">e.g., Txn ID, Cheque Number, etc.</small>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">Notes (Optional)</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="2"></textarea>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-info">
+                                <i class="fas fa-save"></i> Record Payment
+                            </button>
+                            <a href="{% url 'students:dashboard' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('student').addEventListener('change', function() {
+    const studentId = this.value;
+    const feeSelect = document.getElementById('student_fee');
+    const maxAmountSpan = document.getElementById('max_amount');
+    
+    if (studentId) {
+        fetch(`/finance/payment/get-student-fees/?student_id=${studentId}`)
+            .then(response => response.json())
+            .then(data => {
+                feeSelect.innerHTML = '<option value="">-- Select Fee --</option>';
+                data.forEach(fee => {
+                    const option = document.createElement('option');
+                    option.value = fee.id;
+                    option.textContent = `${fee.name} - ₦${fee.amount}`;
+                    option.dataset.amount = fee.amount;
+                    feeSelect.appendChild(option);
+                });
+            });
+    } else {
+        feeSelect.innerHTML = '<option value="">-- First select a student --</option>';
+    }
+});
+
+document.getElementById('student_fee').addEventListener('change', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    const maxAmount = selectedOption.dataset.amount || 0;
+    document.getElementById('max_amount').textContent = maxAmount;
+    document.getElementById('amount_paid').max = maxAmount;
+});
+
+document.getElementById('paymentForm').addEventListener('submit', function(e) {
+    const amount = parseFloat(document.getElementById('amount_paid').value);
+    const maxAmount = parseFloat(document.getElementById('max_amount').textContent);
+    
+    if (amount > maxAmount) {
+        e.preventDefault();
+        alert(`Amount paid cannot exceed ₦${maxAmount.toFixed(2)}`);
+    }
+});
+</script>
+{% endblock %}

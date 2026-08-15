@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Student Enrollment - EduCore{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h3 mb-4">Student Enrollment</h1>
+    
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Enroll New Student</h6>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{% url 'students:enrollment' %}">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="mb-3">Student Information</h5>
+                        
+                        <div class="mb-3">
+                            <label for="first_name" class="form-label">First Name *</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="last_name" class="form-label">Last Name *</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="date_of_birth" class="form-label">Date of Birth *</label>
+                            <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="gender" class="form-label">Gender *</label>
+                            <select class="form-control" id="gender" name="gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="M">Male</option>
+                                <option value="F">Female</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="admission_number" class="form-label">Admission Number *</label>
+                            <input type="text" class="form-control" id="admission_number" name="admission_number" 
+                                   placeholder="e.g., ADM2024001" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="school" class="form-label">School *</label>
+                            <select class="form-control" id="school" name="school" required>
+                                <option value="">Select School</option>
+                                {% for school in schools %}
+                                <option value="{{ school.id }}">{{ school.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="current_class" class="form-label">Class *</label>
+                            <select class="form-control" id="current_class" name="current_class" required>
+                                <option value="">Select Class</option>
+                                {% for class in classes %}
+                                <option value="{{ class.id }}">{{ class.name }} - {{ class.academic_year }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="address" class="form-label">Address *</label>
+                            <textarea class="form-control" id="address" name="address" rows="2" required></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone (Optional)</label>
+                            <input type="text" class="form-control" id="phone" name="phone">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email (Optional)</label>
+                            <input type="email" class="form-control" id="email" name="email">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h5 class="mb-3">Guardian Information</h5>
+                        
+                        <div class="mb-3">
+                            <label for="guardian_first_name" class="form-label">Guardian First Name *</label>
+                            <input type="text" class="form-control" id="guardian_first_name" name="guardian_first_name" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="guardian_last_name" class="form-label">Guardian Last Name *</label>
+                            <input type="text" class="form-control" id="guardian_last_name" name="guardian_last_name" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="guardian_email" class="form-label">Guardian Email *</label>
+                            <input type="email" class="form-control" id="guardian_email" name="guardian_email" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="guardian_phone" class="form-label">Guardian Phone *</label>
+                            <input type="text" class="form-control" id="guardian_phone" name="guardian_phone" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="guardian_address" class="form-label">Guardian Address *</label>
+                            <textarea class="form-control" id="guardian_address" name="guardian_address" rows="2" required></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="guardian_occupation" class="form-label">Occupation (Optional)</label>
+                            <input type="text" class="form-control" id="guardian_occupation" name="guardian_occupation">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="guardian_relationship" class="form-label">Relationship to Student *</label>
+                            <select class="form-control" id="guardian_relationship" name="guardian_relationship" required>
+                                <option value="">Select Relationship</option>
+                                <option value="FATHER">Father</option>
+                                <option value="MOTHER">Mother</option>
+                                <option value="GUARDIAN">Guardian</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Enroll Student
+                        </button>
+                        <a href="{% url 'students:dashboard' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}Report Card - {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">Student Report Card</h1>
+        <div>
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="fas fa-print"></i> Print
+            </button>
+            <a href="{% url 'students:detail' student.id %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+    
+    <div class="report-card">
+        <div class="report-card-header">
+            <h1>{{ student.school.name }}</h1>
+            <h3>Student Report Card</h3>
+            <p>{{ student.school.address }}</p>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <table class="table table-sm">
+                    <tr>
+                        <th>Student Name:</th>
+                        <td>{{ student.full_name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Admission No:</th>
+                        <td>{{ student.admission_number }}</td>
+                    </tr>
+                    <tr>
+                        <th>Class:</th>
+                        <td>{{ student.current_class.name }}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <table class="table table-sm">
+                    <tr>
+                        <th>Term:</th>
+                        <td>{{ term.get_number_display }}</td>
+                    </tr>
+                    <tr>
+                        <th>Academic Year:</th>
+                        <td>{{ term.academic_year.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Position:</th>
+                        <td><strong>{{ position }} out of {{ total_students }}</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <table class="table-score">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>CA Test 1 (20)</th>
+                    <th>CA Test 2 (20)</th>
+                    <th>Assignment (10)</th>
+                    <th>CA Total (50)</th>
+                    <th>Exam (50)</th>
+                    <th>Total (100)</th>
+                    <th>Grade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for subject in subjects_data %}
+                <tr>
+                    <td>{{ subject.subject.name }}</td>
+                    <td>{{ subject.ca_test1 }}</td>
+                    <td>{{ subject.ca_test2 }}</td>
+                    <td>{{ subject.assignment }}</td>
+                    <td>{{ subject.ca_total }}</td>
+                    <td>{{ subject.exam }}</td>
+                    <td><strong>{{ subject.total }}</strong></td>
+                    <td>
+                        <span class="badge bg-{% if subject.grade == 'A' %}success{% elif subject.grade == 'F' %}danger{% else %}warning{% endif %}">
+                            {{ subject.grade }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">No scores available for this student</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="6" class="text-end">Total Score:</th>
+                    <th>{{ total_score }}</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+        
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <p><strong>Grading Scale:</strong></p>
+                <ul class="list-unstyled">
+                    <li>A: 70 - 100 (Excellent)</li>
+                    <li>B: 60 - 69 (Very Good)</li>
+                    <li>C: 50 - 59 (Good)</li>
+                    <li>D: 45 - 49 (Fair)</li>
+                    <li>E: 40 - 44 (Pass)</li>
+                    <li>F: 0 - 39 (Fail)</li>
+                </ul>
+            </div>
+            <div class="col-md-6 text-end">
+                <p><strong>Class Teacher's Comment:</strong></p>
+                <p class="border-bottom pb-3">_________________________________</p>
+                <p><strong>Principal's Signature:</strong> _________________</p>
+            </div>
+        </div>
+        
+        <div class="report-card-footer text-center mt-4">
+            <small class="text-muted">Generated on {% now "F j, Y" %}</small>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-hide alerts after 5 seconds
+    setTimeout(function() {
+        $('.alert').fadeOut('slow');
+    }, 5000);
+</script>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Details - {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Student Details</h1>
+        <div>
+            <a href="{% url 'students:report_card' student.id %}" class="btn btn-primary">
+                <i class="fas fa-file-pdf"></i> View Report Card
+            </a>
+            <a href="/admin/students/student/{{ student.id }}/change/" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Edit in Admin
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Student Information Card -->
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Personal Information</h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        {% if student.photo %}
+                            <img src="{{ student.photo.url }}" class="student-photo" alt="{{ student.full_name }}">
+                        {% else %}
+                            <div class="student-photo bg-secondary text-white d-flex align-items-center justify-content-center">
+                                <i class="fas fa-user-graduate fa-4x"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <table class="table table-bordered">
+                        <tr>
+                            <th>Full Name:</th>
+                            <td>{{ student.full_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Admission No:</th>
+                            <td>{{ student.admission_number }}</td>
+                        </tr>
+                        <tr>
+                            <th>Date of Birth:</th>
+                            <td>{{ student.date_of_birth|date:"d M Y" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Gender:</th>
+                            <td>{{ student.get_gender_display }}</td>
+                        </tr>
+                        <tr>
+                            <th>Current Class:</th>
+                            <td>{{ student.current_class }}</td>
+                        </tr>
+                        <tr>
+                            <th>Status:</th>
+                            <td>
+                                <span class="badge bg-{% if student.status == 'ACTIVE' %}success{% else %}secondary{% endif %}">
+                                    {{ student.status }}
+                                </span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information Card -->
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Contact Information</h6>
+                </div>
+                <div class="card-body">
+                    <table class="table table-bordered">
+                        <tr>
+                            <th>Address:</th>
+                            <td>{{ student.address }}</td>
+                        </tr>
+                        <tr>
+                            <th>Phone:</th>
+                            <td>{{ student.phone|default:"Not provided" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Email:</th>
+                            <td>{{ student.email|default:"Not provided" }}</td>
+                        </tr>
+                    </table>
+                    
+                    <h6 class="mt-4 font-weight-bold">Guardians</h6>
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Relationship</th>
+                                <th>Phone</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sg in student.studentguardian_set.all %}
+                            <tr>
+                                <td>{{ sg.guardian.full_name }}</td>
+                                <td>{{ sg.guardian.get_relationship_display }}</td>
+                                <td>{{ sg.guardian.phone }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center">No guardians assigned</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Payments Card -->
+        <div class="col-xl-4 col-md-12 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Recent Payments</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Receipt No</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in payments|slice:":5" %}
+                                <tr>
+                                    <td>{{ payment.receipt_number }}</td>
+                                    <td>{{ payment.payment_date|date:"d M Y" }}</td>
+                                    <td>₦{{ payment.amount_paid }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center">No payments recorded</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if payments.count > 5 %}
+                        <a href="#" class="btn btn-link">View all payments</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

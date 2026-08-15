@@ -1,0 +1,295 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduCore – School Management Platform</title>
+
+    <!-- Bootstrap 5 + Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="app-wrapper">
+
+    <!-- ============================================= -->
+    <!-- TOP HEADER (full width, fixed)                -->
+    <!-- ============================================= -->
+    <header class="top-header">
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+            <!-- Left: Logo + School name -->
+            <div class="d-flex align-items-center">
+                <a href="{% url 'students:dashboard' %}" class="navbar-brand d-flex align-items-center">
+                    <i class="bi bi-mortarboard-fill fs-4 me-2"></i>
+                    <span class="fw-bold fs-5">EduCore</span>
+                </a>
+            </div>
+
+            <!-- Right: Notifications, Quick Add, User, Hamburger (mobile) -->
+            <div class="d-flex align-items-center gap-3">
+                <!-- Notifications -->
+                <div class="dropdown">
+                    <button class="btn btn-link position-relative" data-bs-toggle="dropdown">
+                        <i class="bi bi-bell fs-5"></i>
+                        {% if unread_notifications %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                            {{ unread_notifications }}
+                        </span>
+                        {% endif %}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><h6 class="dropdown-header">Notifications</h6></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#">No new notifications</a></li>
+                    </ul>
+                </div>
+
+                <!-- Quick Add -->
+                <div class="dropdown">
+                    <button class="btn btn-primary btn-sm" data-bs-toggle="dropdown">
+                        <i class="bi bi-plus-lg"></i> <span class="d-none d-sm-inline">Quick Add</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'students:enrollment' %}"><i class="bi bi-person-plus"></i> Add Student</a></li>
+                        <li><a class="dropdown-item" href="{% url 'finance:add_payment' %}"><i class="bi bi-credit-card"></i> Record Payment</a></li>
+                        <li><a class="dropdown-item" href="{% url 'communication:announcement_create' %}"><i class="bi bi-megaphone"></i> Create Announcement</a></li>
+                        <li><a class="dropdown-item" href="{% url 'reports:generate' %}"><i class="bi bi-file-earmark-pdf"></i> Generate Report</a></li>
+                    </ul>
+                </div>
+
+                <!-- User avatar (desktop) -->
+                <div class="dropdown d-none d-md-block">
+                    <button class="btn btn-link p-0" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name={{ user.get_full_name|default:'User' }}&background=2563eb&color=fff"
+                             alt="avatar" class="rounded-circle" width="32" height="32">
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person"></i> Profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'settings' %}"><i class="bi bi-sliders"></i> Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'admin:logout' %}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                    </ul>
+                </div>
+
+                <!-- User avatar (mobile – hidden by default) -->
+                <div class="dropdown d-md-none">
+                    <button class="btn btn-link p-0" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name={{ user.get_full_name|default:'User' }}&background=2563eb&color=fff"
+                             alt="avatar" class="rounded-circle" width="32" height="32">
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person"></i> Profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'settings' %}"><i class="bi bi-sliders"></i> Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'admin:logout' %}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                    </ul>
+                </div>
+
+                <!-- =========================================== -->
+                <!-- HAMBURGER MENU TOGGLE (extreme right)      -->
+                <!-- =========================================== -->
+                <button class="btn btn-link d-md-none" id="sidebarToggle" aria-label="Toggle sidebar">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================= -->
+    <!-- SIDEBAR (below header, fixed left)            -->
+    <!-- ============================================= -->
+    <div class="sidebar" id="sidebar">
+        <!-- No brand here -->
+
+        <ul class="nav flex-column">
+            <!-- Dashboard -->
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'students:dashboard' %}">
+                    <i class="bi bi-house-door"></i> Dashboard
+                </a>
+            </li>
+            <!-- Students (collapsible) -->
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#studentsMenu" role="button" aria-expanded="false">
+                    <i class="bi bi-people"></i> Students
+                </a>
+                <div class="collapse" id="studentsMenu">
+                    <ul class="nav flex-column ms-3">
+                        <li class="nav-item"><a class="nav-link" href="{% url 'students:list' %}"><i class="bi bi-person-lines-fill"></i> All Students</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'students:admissions' %}"><i class="bi bi-person-plus"></i> Admissions</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'students:profiles' %}"><i class="bi bi-person-badge"></i> Student Profiles</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'students:guardians' %}"><i class="bi bi-person-heart"></i> Guardians &amp; Parents</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'students:insights' %}"><i class="bi bi-lightbulb"></i> Student Insights</a></li>
+                    </ul>
+                </div>
+            </li>
+            <!-- Academics -->
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#academicsMenu" role="button">
+                    <i class="bi bi-book"></i> Academics
+                </a>
+                <div class="collapse" id="academicsMenu">
+                    <ul class="nav flex-column ms-3">
+                        <li class="nav-item"><a class="nav-link" href="{% url 'academics:class_subject_list' %}"><i class="bi bi-layers"></i> Classes &amp; Subjects</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'academics:timetable' %}"><i class="bi bi-calendar3"></i> Timetable</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'academics:assignments' %}"><i class="bi bi-pencil-square"></i> Assignments</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'academics:exams' %}"><i class="bi bi-file-check"></i> Exams &amp; Assessments</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'academics:results' %}"><i class="bi bi-bar-chart-line"></i> Results</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'academics:lesson_planning' %}"><i class="bi bi-journal-richtext"></i> Lesson Planning</a></li>
+                    </ul>
+                </div>
+            </li>
+            <!-- Finance -->
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#financeMenu" role="button">
+                    <i class="bi bi-wallet2"></i> Finance
+                </a>
+                <div class="collapse" id="financeMenu">
+                    <ul class="nav flex-column ms-3">
+                        <li class="nav-item"><a class="nav-link" href="{% url 'finance:fee_list' %}"><i class="bi bi-coin"></i> Fees &amp; Billing</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'finance:payment_list' %}"><i class="bi bi-credit-card"></i> Payments</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'finance:outstanding_fees' %}"><i class="bi bi-exclamation-triangle"></i> Outstanding Fees</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'finance:expenses' %}"><i class="bi bi-receipt"></i> Expenses</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'finance:reports' %}"><i class="bi bi-file-earmark-bar-chart"></i> Financial Reports</a></li>
+                    </ul>
+                </div>
+            </li>
+            <!-- Attendance -->
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#attendanceMenu" role="button">
+                    <i class="bi bi-calendar-check"></i> Attendance
+                </a>
+                <div class="collapse" id="attendanceMenu">
+                    <ul class="nav flex-column ms-3">
+                        <li class="nav-item"><a class="nav-link" href="{% url 'attendance:daily' %}"><i class="bi bi-calendar-day"></i> Daily Attendance</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'attendance:records' %}"><i class="bi bi-journal"></i> Attendance Records</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'attendance:absence' %}"><i class="bi bi-person-x"></i> Absence Tracking</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'attendance:reports' %}"><i class="bi bi-file-earmark-text"></i> Attendance Reports</a></li>
+                    </ul>
+                </div>
+            </li>
+            <!-- Reports -->
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#reportsMenu" role="button">
+                    <i class="bi bi-file-earmark-bar-chart"></i> Reports
+                </a>
+                <div class="collapse" id="reportsMenu">
+                    <ul class="nav flex-column ms-3">
+                        <li class="nav-item"><a class="nav-link" href="{% url 'reports:academic' %}"><i class="bi bi-bar-chart"></i> Academic Reports</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'reports:financial' %}"><i class="bi bi-currency-dollar"></i> Financial Reports</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'reports:attendance' %}"><i class="bi bi-person-check"></i> Attendance Reports</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'reports:students' %}"><i class="bi bi-people"></i> Student Reports</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'reports:performance' %}"><i class="bi bi-trophy"></i> School Performance</a></li>
+                    </ul>
+                </div>
+            </li>
+            <!-- Communication -->
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#communicationMenu" role="button">
+                    <i class="bi bi-chat-dots"></i> Communication
+                </a>
+                <div class="collapse" id="communicationMenu">
+                    <ul class="nav flex-column ms-3">
+                        <li class="nav-item"><a class="nav-link" href="{% url 'communication:announcements' %}"><i class="bi bi-megaphone"></i> Announcements</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'communication:messages' %}"><i class="bi bi-envelope"></i> Messages</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'communication:parent' %}"><i class="bi bi-person-heart"></i> Parent Communication</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'communication:notifications' %}"><i class="bi bi-bell"></i> Notifications</a></li>
+                    </ul>
+                </div>
+            </li>
+            <!-- Administration -->
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#adminMenu" role="button">
+                    <i class="bi bi-gear"></i> Administration
+                </a>
+                <div class="collapse" id="adminMenu">
+                    <ul class="nav flex-column ms-3">
+                        <li class="nav-item"><a class="nav-link" href="{% url 'administration:staff' %}"><i class="bi bi-person-badge"></i> Staff &amp; Teachers</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'administration:roles' %}"><i class="bi bi-lock"></i> Roles &amp; Permissions</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'administration:classes' %}"><i class="bi bi-layers"></i> Classes &amp; Sections</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'administration:settings' %}"><i class="bi bi-sliders"></i> School Settings</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'administration:sessions' %}"><i class="bi bi-calendar-range"></i> Academic Sessions</a></li>
+                    </ul>
+                </div>
+            </li>
+        </ul>
+
+        <hr class="sidebar-divider">
+
+        <!-- AI Assistant -->
+        <div class="sidebar-ai">
+            <a href="{% url 'chatbot:chatbot' %}" class="btn btn-outline-light w-100 text-start">
+                <i class="bi bi-robot me-2"></i> AI Assistant
+                <small class="d-block text-muted">Ask EduCore anything...</small>
+            </a>
+        </div>
+
+        <!-- Sidebar Footer (user info) -->
+        <div class="sidebar-footer">
+            <div class="d-flex align-items-center">
+                <img src="https://ui-avatars.com/api/?name={{ user.get_full_name|default:'User' }}&background=2563eb&color=fff"
+                     alt="avatar" class="rounded-circle me-2" width="32" height="32">
+                <div class="flex-grow-1">
+                    <span class="fw-bold">{{ user.get_full_name|default:user.username }}</span>
+                    <small class="d-block text-muted">{{ user.role|default:'Administrator' }}</small>
+                </div>
+                <div class="dropdown">
+                    <a class="btn btn-sm btn-link text-white" data-bs-toggle="dropdown">
+                        <i class="bi bi-gear"></i> <span class="caret">▾</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person"></i> My Profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'settings' %}"><i class="bi bi-sliders"></i> Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'admin:logout' %}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================= -->
+    <!-- MAIN CONTENT (scrollable)                     -->
+    <!-- ============================================= -->
+    <div class="main-content">
+        <main class="px-3 py-3">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="text-center text-muted small py-3 border-top mt-3">
+            EduCore v2.0 &bull; © {% now "Y" %}
+        </footer>
+    </div>
+
+</div> <!-- /app-wrapper -->
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
+<script>
+    // Toggle sidebar on mobile
+    document.getElementById('sidebarToggle')?.addEventListener('click', function(e) {
+        document.getElementById('sidebar').classList.toggle('show');
+    });
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function(e) {
+        const sidebar = document.getElementById('sidebar');
+        const toggle = document.getElementById('sidebarToggle');
+        if (window.innerWidth < 768) {
+            if (!sidebar.contains(e.target) && !toggle.contains(e.target)) {
+                sidebar.classList.remove('show');
+            }
+        }
+    });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

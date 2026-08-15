@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Select Student - Parent AI Assistant{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-robot"></i> Parent AI Assistant</h4>
+                </div>
+                <div class="card-body">
+                    <h5 class="mb-3">Select Student</h5>
+                    <p class="text-muted">Choose a student to view their information</p>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Class</th>
+                                    <th>Guardian</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in students %}
+                                <tr>
+                                    <td>{{ student.full_name }}</td>
+                                    <td>{{ student.current_class }}</td>
+                                    <td>{{ student.guardian.full_name|default:"No guardian" }}</td>
+                                    <td>
+                                        <a href="{% url 'parent_assistant' %}?guardian_id={{ student.guardian.id }}&student_id={{ student.id }}" 
+                                           class="btn btn-sm btn-primary">
+                                            <i class="fas fa-comment"></i> Chat
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No students found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,150 @@
+<!-- AI Report Comment Generator -->
+<div class="card mt-3">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">
+            <i class="fas fa-robot"></i> AI Report Comment
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <button id="generateCommentBtn" class="btn btn-primary">
+                <i class="fas fa-magic"></i> Generate AI Comment
+            </button>
+            <button id="regenerateCommentBtn" class="btn btn-secondary" style="display:none;">
+                <i class="fas fa-redo"></i> Regenerate
+            </button>
+            <button id="saveCommentBtn" class="btn btn-success" style="display:none;">
+                <i class="fas fa-save"></i> Save Comment
+            </button>
+        </div>
+        
+        <div id="commentLoading" style="display:none;">
+            <div class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Generating...</span>
+                </div>
+                <p>Generating AI comment...</p>
+            </div>
+        </div>
+        
+        <div id="commentError" class="alert alert-danger" style="display:none;"></div>
+        
+        <div class="mb-3">
+            <label for="reportComment" class="form-label">Report Comment</label>
+            <textarea 
+                id="reportComment" 
+                class="form-control" 
+                rows="4"
+                placeholder="Enter report comment or generate with AI..."
+            ></textarea>
+        </div>
+        
+        <div class="text-muted small">
+            <i class="fas fa-info-circle"></i> AI generates professional, encouraging report comments based on student performance.
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const generateBtn = document.getElementById('generateCommentBtn');
+    const regenerateBtn = document.getElementById('regenerateCommentBtn');
+    const saveBtn = document.getElementById('saveCommentBtn');
+    const commentTextarea = document.getElementById('reportComment');
+    const loadingDiv = document.getElementById('commentLoading');
+    const errorDiv = document.getElementById('commentError');
+    
+    let currentComment = '';
+    let studentId = '{{ student.id }}';
+    let term = '{{ term }}';
+    let academicYear = '{{ academic_year }}';
+    
+    function generateComment(customInstructions = '') {
+        loadingDiv.style.display = 'block';
+        errorDiv.style.display = 'none';
+        generateBtn.disabled = true;
+        
+        fetch('/api/ai/report-comment/generate/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                student_id: studentId,
+                term: term,
+                academic_year: academicYear,
+                custom_instructions: customInstructions
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            loadingDiv.style.display = 'none';
+            generateBtn.disabled = false;
+            
+            if (data.error) {
+                errorDiv.textContent = data.error;
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (data.success) {
+                currentComment = data.comment;
+                commentTextarea.value = data.comment;
+                regenerateBtn.style.display = 'inline-block';
+                saveBtn.style.display = 'inline-block';
+            }
+        })
+        .catch(error => {
+            loadingDiv.style.display = 'none';
+            generateBtn.disabled = false;
+            errorDiv.textContent = 'Error generating comment: ' + error.message;
+            errorDiv.style.display = 'block';
+        });
+    }
+    
+    generateBtn.addEventListener('click', function() {
+        generateComment();
+    });
+    
+    regenerateBtn.addEventListener('click', function() {
+        const instructions = prompt('Any specific instructions for the comment? (e.g., "Focus on improvement in Mathematics")');
+        generateComment(instructions || '');
+    });
+    
+    saveBtn.addEventListener('click', function() {
+        const comment = commentTextarea.value;
+        if (!comment.trim()) {
+            alert('Please enter a comment to save.');
+            return;
+        }
+        
+        fetch('/api/ai/report-comment/save/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                student_id: studentId,
+                term: term,
+                academic_year: academicYear,
+                comment: comment
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Comment saved successfully!');
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fas fa-check"></i> Saved';
+            } else {
+                alert('Error saving comment: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('Error saving comment: ' + error.message);
+        });
+    });
+});
+</script>
